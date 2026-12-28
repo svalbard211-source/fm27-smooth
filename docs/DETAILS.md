@@ -2,17 +2,15 @@
 
 ## Command line
 
-On Windows, open a terminal in the extracted folder. On a Mac, write `"./FM27 Smooth.command"` instead.
+**Turn on** and **Turn off** only run the commands `on` and `off`. For more control, open a terminal in the extracted folder, go to `app`, and use `..\python\python run.py` (Windows) or `python3 run.py` (Mac):
 
 ```
-"FM27 Smooth.bat" on                               for the refresh rate of your screen
-"FM27 Smooth.bat" on --fps 60                      for another goal
-"FM27 Smooth.bat" on --profile fast --scale 0.6    chosen by hand
-"FM27 Smooth.bat" on --set grass_distance=20       one setting changed, kept until the next --set
-"FM27 Smooth.bat" adjust 72                        after a match at 72 frames per second
-"FM27 Smooth.bat" status
-"FM27 Smooth.bat" settings                         every setting, with its range
-"FM27 Smooth.bat" off
+run.py on                               chosen for this computer
+run.py on --profile quality --scale 0.8
+run.py on --set grass_distance=20       one setting changed
+run.py status
+run.py settings                         every setting, with its range
+run.py off
 ```
 
 `--game "D:\...\Football Manager 27"` goes before the command, if the game is not found.
@@ -21,9 +19,9 @@ From a copy of this repository, `python -m fm27smooth` does the same with Python
 
 ## How it chooses
 
-There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and takes the first one that should reach your goal, starting from the best image. It keeps the 3D image at 1440p or more as long as it can.
+There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and how much faster or slower your graphics card should be. It takes the best image that should reach the refresh rate of your screen, and keeps the 3D image at 1440p or more as long as it can.
 
-The first time, the speed of your computer is a guess from the name and memory of the card. The frame rate you give after a match replaces it, and measured numbers always win over the estimate. If even the lightest settings miss the goal, often because of the processor, it returns to the best image among the fastest ones.
+This is an estimate: only one card was measured. **Render Scale**, in the game's preferences, corrects it.
 
 ## What made the difference
 
@@ -46,7 +44,7 @@ An overlay such as Discord's can also slow the game down: it stops Windows from 
 - Values are changed in place in the game's own files, for the **Custom** quality level where the setting belongs to a level. The crowd, pitch and floodlight changes apply to every level.
 - Fields are found by name through Unity's type trees. The two files without names are checked against the original values. Anything unexpected stops the install before the first write.
 - Bundles are rebuilt block by block; the matching checksum in the game's catalog is updated.
-- Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (about 600 MB). Every install starts from them. If a write fails, the files already written go back.
+- Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (about 600 MB). Every change starts from them. If a write fails, the files already written go back.
 - The lighter shaders are described in `shaders.json`: for each program, its checksum and the instructions replaced by "do nothing". It holds positions and a few rewritten instructions, no game code. Shaders are different on a Mac, so this part is left out there, with the settings that depend on it.
 - The game's filter for colour-blind players is left alone.
 - The 3D scale is the game's own Custom setting, stored with its preferences (the registry on Windows).
@@ -55,7 +53,7 @@ An overlay such as Discord's can also slow the game down: it stops Windows from 
 
 | File | What it does |
 | --- | --- |
-| `cli.py` | menu and commands |
+| `cli.py` | the commands |
 | `tuning.py`, `profiles.json` | choice of the settings |
 | `game.py`, `system/` | finds the game, reads the screen and graphics card |
 | `store.py` | the only file that writes in the game folder: backup, install, undo |

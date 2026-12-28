@@ -42,14 +42,15 @@ jobs:
       - name: Open it as a user would
         shell: cmd
         run: |
-          echo 2| "check\FM27 Smooth\FM27 Smooth.bat"
-          call "check\FM27 Smooth\FM27 Smooth.bat" settings
+          "check\FM27 Smooth\python\python.exe" "check\FM27 Smooth\app\run.py" settings
       - name: Without the game, it must stop with a clear message
         shell: bash
         run: |
-          "./check/FM27 Smooth/FM27 Smooth.bat" on 2> error.txt < /dev/null || true
-          cat error.txt
-          grep -q "Game not found" error.txt
+          for name in "Turn on" "Turn off"; do
+            "./check/FM27 Smooth/$name.bat" 2> error.txt < /dev/null || true
+            cat error.txt
+            grep -q "Game not found" error.txt
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: downloads
@@ -64,7 +65,8 @@ jobs:
       - run: |
           shasum -a 256 -c SHA256SUMS.txt
           unzip -q FM27-Smooth-Mac.zip
-          echo 2 | "./FM27 Smooth/FM27 Smooth.command"
-          "./FM27 Smooth/FM27 Smooth.command" on 2> error.txt || true
-          cat error.txt
-          grep -q "Game not found" error.txt
+          for name in "Turn on" "Turn off"; do
+            "./FM27 Smooth/$name.command" 2> error.txt < /dev/null || true
+            cat error.txt
+            grep -q "Game not found" error.txt
+          done

@@ -4,4 +4,4 @@ if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; t
   echo "Python 3.9 or later is needed. Install it from https://www.python.org/downloads/ then open this file again."
   exit 1
 fi
-exec python3 app/run.py "$@"
+exec python3 app/run.py COMMAND

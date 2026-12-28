@@ -146,36 +146,21 @@ class Values(unittest.TestCase):
 class Tuning(unittest.TestCase):
     def test_speed_of_a_card(self):
         for card, memory, expected in (
-                ("AMD Radeon 780M Graphics", 8, 1), ("AMD Radeon(TM) Graphics", 0.5, 1), ("Apple M2", 0, 1),
-                ("Intel(R) Iris(R) Xe Graphics", 1, 1), ("NVIDIA GeForce RTX 3060 Laptop GPU", 6, 2.5),
-                ("NVIDIA GeForce RTX 4080", 16, 5), ("AMD Radeon RX 6800M", 12, 5)):
-            self.assertEqual(tuning.guess_speed(card, memory), expected, card)
+                ("AMD Radeon 780M Graphics", 8, 1), ("AMD Radeon(TM) Graphics", 0.5, 0.45), ("Apple M2 Pro", 0, 2),
+                ("Intel(R) Iris(R) Xe Graphics", 1, 0.5), ("NVIDIA GeForce RTX 4060", 8, 3.7),
+                ("NVIDIA GeForce RTX 4060 Laptop GPU", 8, 3.7 * 0.75), ("AMD Radeon RX 6800M", 12, 5.5 * 0.75),
+                ("Intel(R) Arc(TM) A750 Graphics", 8, 4.3), ("NVIDIA GeForce GTX 1660 SUPER", 6, 2),
+                ("NVIDIA GeForce RTX 9999", 24, 5)):
+            self.assertAlmostEqual(tuning.speed_of(card, memory), expected, msg=card)
 
-    def test_lower_goal_gives_a_better_image(self):
-        self.assertEqual(tuning.choose(160, 1, 3840, 2160), ("fast", 0.5))  # as measured on the test PC
-        rank = [tuning._candidates(3840, 2160).index(tuning.choose(goal, 1, 3840, 2160))
-                for goal in (30, 60, 100, 144, 160, 400)]
-        self.assertEqual(rank, sorted(rank))
-        self.assertLess(rank[0], rank[-1])
+    def test_as_measured_on_the_test_pc(self):
+        self.assertEqual(tuning.choose(160, 1, 3840, 2160), ("fast", 0.5))
 
-    def test_search_ends_with_the_best_image(self):
-        """Play, measure, choose again: computers that follow the estimate badly, or not at all."""
-        for goal in (30, 60, 144, 240):
-            for limit in (25, 70, 130, 1000):  # what the processor allows
-                for speed in (0.3, 1, 4):
-                    def play(choice, speed=speed, limit=limit):
-                        heavy = {"quality": 1.7, "balanced": 0.9, "fast": 1.1}[choice[0]]
-                        return min(limit, speed * tuning._fps(choice, 2560, 1440) / heavy)
-                    seen, now = {}, tuning.choose(goal, 1, 2560, 1440)
-                    for _ in range(12):
-                        seen[now] = play(now)
-                        new = tuning.choose(goal, tuning.speed_from(now, seen[now], 2560, 1440), 2560, 1440, seen)
-                        if new in seen:
-                            break
-                        now = new
-                    else:
-                        self.fail("never settles: %s" % seen)
-                    self.assertGreaterEqual(seen[new], 0.95 * min(goal, max(seen.values())))
+    def test_faster_card_gets_a_better_image(self):
+        for size in ((3840, 2160), (2560, 1440), (1920, 1080)):
+            rank = [tuning._choices(*size).index(tuning.choose(144, speed, *size)) for speed in (0.2, 1, 2, 4, 9, 40)]
+            self.assertEqual(rank, sorted(rank, reverse=True))
+            self.assertEqual(rank[-1], 0)
 
 
 class FindTheGame(unittest.TestCase):
@@ -312,54 +297,41 @@ class InstallAndUninstall(unittest.TestCase):
         self.assertAlmostEqual(struct.unpack_from("<f", Bundle(pitch).data, 5000)[0], value)
         self.assertEqual(catalog.count(store._entry(pitch)), 1)
 
-    def test_menu(self):
-        """Every choice of the menu, as a player types it."""
+    def test_on_and_off(self):
         before, saved = self.files(), {system.SCALE: 0.8, system.FRAME_RATE: 60}
-        preferences, running = dict(saved), [False]
+        preferences = dict(saved)
 
         def preference(game, name, new=None):
             if new is not None:
                 preferences[name] = new
             return preferences.get(name)
         self.replace(system, "preference", preference)
-        self.replace(system, "game_running", lambda: running[0])
+        self.replace(system, "game_running", lambda: False)
         self.replace(system, "graphics_card", lambda: ("AMD Radeon 780M Graphics", 8))
         self.replace(system, "screen", lambda: (3840, 2160, 160))
-        self.replace(tuning, "PROFILES", {name: {"grass_distance": d} for name, d in
-                                          (("quality", 20), ("balanced", 10), ("fast", 5))})
-        self.replace(cli, "_french", False)
+        self.replace(tuning, "PROFILES", {"fast": {"grass_distance": 5}})
         self.replace(cli, "_speaks_french", lambda: False)
-        self.replace(cli, "Store", lambda found, folder: store.Store(self.game, self.backup))
 
-        def menu(*answers):
+        def run(command):
             text = io.StringIO()
-            with mock.patch("builtins.input", side_effect=[*answers, EOFError]), \
-                    contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
-                self.assertEqual(cli.main([]), 0)
-            return text.getvalue()
-        self.replace(game, "find", lambda: self.game)
-        self.assertIn("OFF.", menu())
-        self.assertIn("frame rate from 20", menu("1", "lots"))
-        menu("1", "")  # Enter: as fast as the screen
+            with contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
+                code = cli.main(["--game", str(self.game.folder), "--backup", str(self.backup), command])
+            return code, text.getvalue()
+        self.assertEqual(run("off")[0], 0)  # nothing to undo
+        self.assertEqual(run("on")[0], 0)
         self.check(5)
         self.assertEqual(preferences, {system.SCALE: 0.5, system.FRAME_RATE: 240})
-        self.assertIn("best image for your goal", menu("2", "158"))
-        self.assertIn("Goal: 60", menu("3", "60"))
-        self.check(10)
-        self.assertGreater(preferences[system.SCALE], 0.5)
-        menu("2", "30,5")  # slower than expected
-        self.assertIn("again", menu("2", "nope") + "again")
-        running[0] = True
-        self.assertIn("is open", menu("1"))
-        running[0] = False
-        self.assertIn("OFF.", menu("1"))
+        preferences[system.FRAME_RATE] = -1  # changed in the game
+        self.assertEqual(run("on")[0], 0)
+        self.assertEqual(preferences[system.FRAME_RATE], -1)
+        with mock.patch.object(system, "game_running", lambda: True):
+            self.assertIn("is open", run("off")[1])
+        self.assertEqual(run("off")[0], 0)
         self.assertEqual((self.files(), preferences), (before, saved))
-        menu("1", "")  # on again: the last goal is remembered
-        self.assertEqual(self.store().state["goal"], 60)
-        menu("1")
         del preferences[system.SCALE]
-        self.assertIn("Custom", menu("1", "60"))
-        self.assertEqual(self.files(), before)
+        code, text = run("on")
+        self.assertEqual((code, self.files()), (1, before))
+        self.assertIn("Custom", text)
 
     def test_choices_on_the_command_line(self):
         self.replace(system, "preference", lambda game, name, new=None: 0.8 if new is None else new)
@@ -370,7 +342,6 @@ class InstallAndUninstall(unittest.TestCase):
             with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
                 return cli.main(["--game", str(self.game.folder), "--backup", str(self.backup), *words])
         self.replace(tuning, "PROFILES", {"quality": {"grass_distance": 20}, "fast": {"grass_distance": 5}})
-        self.assertEqual(run("adjust", "60"), 1)  # not on yet
         self.assertEqual(run("on", "--profile", "fast", "--scale", "0.5", "--set", "grass_distance=99"), 1)
         self.assertEqual(run("on", "--profile", "quality", "--scale", "0.5", "--set", "grass_distance=30"), 0)
         self.check(30)

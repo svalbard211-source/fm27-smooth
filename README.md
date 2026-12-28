@@ -8,7 +8,7 @@
   <a href="README.fr.md">Français</a>
 </p>
 
-FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodlights, reflections, shadows, pitch, distant crowd. **You say how many frames per second you want, it looks for the best image that reaches them.** One key turns it on, one key turns it off.
+FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodlights, reflections, shadows, pitch, distant crowd. **One file to open to turn it on, one to turn it off. Nothing to type.** It aims for all the frames your screen can show, with the best image that allows it.
 
 ## What it gives
 
@@ -17,11 +17,11 @@ One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
 | Before (only the crowd lightened) | 4K | 50% | 34-37 |
-| Goal of 160 (`fast` profile) | 4K | 50% | **about 160** |
+| FM27 Smooth on | 4K | 50% | **about 160** |
 
 Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet, nor a day match.
 
-**What you lose.** A low goal costs little: shadows on the crowd and grass blades in the distance (`quality` profile). A higher one also removes reflections and the shadows that floodlights cast in the stands, while players keep theirs (`balanced`). The highest removes the glow around lights and some sharpness on edges (`fast`), then lowers the 3D scale. Results, tactics and saves are not touched.
+**What you lose.** A fast graphics card loses little: shadows on the crowd and grass blades in the distance (`quality` profile). A slower one also loses reflections and the shadows that floodlights cast in the stands, while players keep theirs (`balanced`). The lightest profile, `fast`, also removes the glow around lights and some sharpness on edges. Results, tactics and saves are not touched.
 
 ## Install
 
@@ -31,10 +31,9 @@ First, in the game's preferences: graphics quality **Custom**, anti-aliasing **D
 
 1. Download **FM27-Smooth-Windows.zip** from the [latest release](../../releases/latest).
 2. Right-click it > **Extract All**.
-3. Open **FM27 Smooth** in the extracted folder and type **1** to turn it on.
-4. Type the number of frames per second you want, or just press Enter for the most your screen can show.
+3. In the extracted folder, open **Turn on**. It takes a few minutes, then tells you when it is done.
 
-It takes a few minutes, 600 MB of disk space for the originals, and about 1.5 GB of memory while it works.
+It keeps the original files (600 MB) and needs about 1.5 GB of memory while it works.
 
 ### Mac (experimental)
 
@@ -42,21 +41,14 @@ Written for the Mac version, but **not tried on a real Mac with the game yet**. 
 
 1. Install [Python](https://www.python.org/downloads/) if your Mac does not have it.
 2. Download **FM27-Smooth-Mac.zip** from the [latest release](../../releases/latest) and open it.
-3. Open **FM27 Smooth**. If macOS blocks it: **System Settings > Privacy & Security > Open Anyway**.
-4. Type **1** to turn it on, then the number of frames per second you want.
+3. Open **Turn on**. If macOS blocks it: **System Settings > Privacy & Security > Open Anyway**.
 
 The gain should be smaller than on Windows: the lighter pitch and crowd shaders only exist for Windows.
 
-## Use it
+## Then
 
-Open **FM27 Smooth** again whenever you want. The game must be closed.
-
-| Type | What it does |
-| --- | --- |
-| **1** | Turn it off. The original files return, checked byte for byte. |
-| **2** | After a match, give the frame rate you saw (Steam can show it). It corrects its first guess with your real number, and tells you when nothing is left to change. |
-| **3** | Change the number of frames per second you want. |
-
+- **Sharper or faster?** Move **Render Scale** in the game's own preferences. That is the only setting you need.
+- **Turn it off:** close the game and open **Turn off**. The original files return, checked byte for byte.
 - **Restart the game after changing a graphics preference.** Until then, matches run slower (142 frames per second fell to 119 in our test).
 - **If the image looks cut in two when the camera moves**, set the frame rate to **Automatic** in the game. The tearing goes away, and matches will be a little slower.
 
@@ -77,7 +69,7 @@ The code was written with the help of an AI (Claude), then tested on copies of t
 ## Good to know
 
 - **It is unofficial and changes the game's files on your computer.** The game's license agreement may not allow it. Your choice, your risk.
-- **After a game update**, turn it on again.
+- **After a game update**, open **Turn on** again.
 - **Other mods** that replace the same files (stadium or crowd packs, for example) don't mix with it.
 - Made for the Steam version, built on Unity 6000.3.18f1. The Epic Games version should be found too, but has not been tried.
 - No game file is in this repository, and none may be added.

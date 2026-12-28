@@ -7,7 +7,6 @@ Python Software Foundation, are copied untouched: this project adds no program o
 readable scripts.
 """
 import hashlib
-import io
 import sys
 import zipfile
 from pathlib import Path
@@ -40,18 +39,19 @@ def write(target, folder, files):
             z.writestr(info, data)
 
 
-def script(name, newline):
-    lines = (HERE / name).read_text("utf8").splitlines()
-    return io.BytesIO(newline.join([*lines, ""]).encode()).getvalue()
+def scripts(extension, newline):
+    """The two files to double-click. They only differ by the command they give."""
+    lines = (HERE / ("start" + extension)).read_text("utf8").splitlines()
+    for name, command in (("Turn on", "on"), ("Turn off", "off")):
+        yield name + extension, newline.join([*lines, ""]).replace("COMMAND", command).encode()
 
 
 def main(embedded):
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     downloads = {
-        "FM27-Smooth-Windows.zip": [("FM27 Smooth.bat", script("FM27 Smooth.bat", "\r\n")),
-                                    *app_files(), *python_files(embedded)],
-        "FM27-Smooth-Mac.zip": [("FM27 Smooth.command", script("FM27 Smooth.command", "\n")), *app_files()],
+        "FM27-Smooth-Windows.zip": [*scripts(".bat", "\r\n"), *app_files(), *python_files(embedded)],
+        "FM27-Smooth-Mac.zip": [*scripts(".command", "\n"), *app_files()],
     }
     sums = []
     for name, files in downloads.items():

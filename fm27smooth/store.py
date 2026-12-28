@@ -93,7 +93,7 @@ class Store:
             raise SmoothError("The game files changed since the last install (game update or another mod).\n"
                               "With Steam: right-click the game > Properties > Installed Files > "
                               "Verify integrity of game files. Then turn it on again.") from e
-        self.state.update(files={}, settings={}, seen=[])
+        self.state.update(files={}, settings={})
 
     def _check_catalog(self, name, raw):
         if name.endswith(".bundle") and self.game.read(CATALOG).count(_entry(raw)) != 1:
