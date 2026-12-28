@@ -20,7 +20,7 @@ From a copy of this repository, `python -m fm27smooth` does the same with Python
 
 ### Fewer spectators
 
-Every profile draws the full crowd. If you still need speed, `--set crowd_attendance=0.75` leaves a quarter of the spectators out. Only the picture changes: the attendance shown by the game stays the same.
+Every profile draws the full crowd. If you still need speed, `--set crowd_attendance=0.75` leaves a quarter of the spectators out.
 
 ## What made the difference
 
