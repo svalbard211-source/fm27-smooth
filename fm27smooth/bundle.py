@@ -5,6 +5,7 @@ bundle is copied as is.
 """
 import lzma
 import struct
+from functools import lru_cache
 
 from . import SmoothError
 
@@ -100,6 +101,19 @@ def _decompress(data, flags):
     raise SmoothError("Unknown compression in a game file.")
 
 
+def _compress_block(data, flags):
+    if flags & 63 == LZMA:
+        raise SmoothError("Unsupported compression in a game file.")
+    packed = lz4_compress(data) if flags & 63 else data
+    return (packed, flags) if len(packed) < len(data) else (data, flags & ~63)
+
+
+@lru_cache(maxsize=1)
+def read_bundle(raw):
+    """Reading takes a few seconds, and the same file is often needed twice in a row."""
+    return Bundle(raw)
+
+
 class Bundle:
     def __init__(self, raw):
         try:
@@ -151,20 +165,33 @@ class Bundle:
         """The same bundle with other data of the same length."""
         if len(data) != len(self.data):
             raise ValueError("data must keep its length")
-        info, body, at = bytearray(self.info), [], 0
+        info, blocks, at = bytearray(self.info), [], 0
         for k, (p, packed, size, f) in enumerate(self.blocks):
             chunk = self.raw[p:p + packed]
             new = bytes(data[at:at + size])
             if new != self.data[at:at + size]:
-                if f & 63 == LZMA:
-                    raise SmoothError("Unsupported compression in a game file.")
-                chunk = lz4_compress(new) if f & 63 else new
-                if len(chunk) >= size:
-                    chunk, f = new, f & ~63
+                chunk, f = _compress_block(new, f)
                 struct.pack_into(">IIH", info, 20 + 10 * k, size, len(chunk), f)
-            body.append(chunk)
+            blocks.append(chunk)
             at += size
-        body, info = b"".join(body), bytes(info)
+        return self._assemble(bytes(info), b"".join(blocks))
+
+    def rebuild_resized(self, data):
+        """The same bundle with data of another length, for a bundle that holds a single file."""
+        if len(self.files()) != 1:
+            raise SmoothError("A game file has an unknown layout.")
+        size, flags = self.blocks[0][2:]
+        table, blocks = b"", []
+        for at in range(0, len(data), size):
+            chunk, f = _compress_block(data[at:at + size], flags)
+            table += struct.pack(">IIH", min(size, len(data) - at), len(chunk), f)
+            blocks.append(chunk)
+        o = 20 + 10 * len(self.blocks)  # then: number of files, offset, size, flags, name
+        info = self.info[:16] + struct.pack(">I", len(blocks)) + table + self.info[o:o + 12] \
+            + struct.pack(">Q", len(data)) + self.info[o + 20:]
+        return self._assemble(info, b"".join(blocks))
+
+    def _assemble(self, info, body):
         packed = lz4_compress(info) if self.flags & 63 else info
         if self.flags & 63 and len(packed) >= len(info):  # the game refuses a table that grew
             raise SmoothError("A game file could not be rebuilt.")

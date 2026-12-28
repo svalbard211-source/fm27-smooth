@@ -42,9 +42,9 @@ def _name(strings, x):
 
 
 class Object:
-    def __init__(self, path_id, class_id, offset, size, nodes):
+    def __init__(self, path_id, class_id, offset, size, nodes, entry):
         self.path_id, self.class_id = path_id, class_id
-        self.offset, self.size, self.nodes = offset, size, nodes
+        self.offset, self.size, self.nodes, self.entry = offset, size, nodes, entry
 
 
 class SerializedFile:
@@ -90,9 +90,9 @@ class SerializedFile:
         for _ in range(count):
             o = start + ((o - start + 3) & ~3)
             pid, at, size, ti = struct.unpack_from(en + "qQII", b, o)
-            o += 24
             class_id, nodes = types[ti]
-            self.objects.append(Object(pid, class_id, start + data_at + at, size, nodes))
+            self.objects.append(Object(pid, class_id, start + data_at + at, size, nodes, o))
+            o += 24
 
     def read(self, obj, array_limit=60):
         """Field path -> (offset, value). Long arrays only list their first items."""
@@ -105,6 +105,24 @@ class SerializedFile:
         if used != obj.size:
             raise SmoothError("A game file has an unknown layout.")
         return fields
+
+    def replace(self, obj, content):
+        """A new file, where `obj` may have another size. Only for a file that starts at 0."""
+        old_end = obj.offset + obj.size
+        after = [o for o in self.objects if o.offset > obj.offset]
+        next_at = min((o.offset for o in after), default=len(self.data))
+        step = 16  # every object starts at a multiple of 16
+        gap = -(obj.offset + len(content)) % step if after else len(self.data) - old_end
+        if after and any(o.offset % step for o in self.objects):
+            raise SmoothError("A game file has an unknown layout.")
+        new = bytearray(self.data[:obj.offset]) + content + bytes(gap) + self.data[next_at:]
+        moved = len(new) - len(self.data)
+        struct.pack_into(">Q", new, 24, len(new))
+        struct.pack_into(self.endian + "I", new, obj.entry + 16, len(content))
+        for o in after:
+            at, = struct.unpack_from(self.endian + "Q", new, o.entry + 8)
+            struct.pack_into(self.endian + "Q", new, o.entry + 8, at + moved)
+        return bytes(new)
 
     def names(self):
         """Path id -> (name, object, offset after the name) for scripts stored without field names."""

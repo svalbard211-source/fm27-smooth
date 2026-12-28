@@ -12,29 +12,28 @@ FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodligh
 
 ## What it gives
 
-One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones. The crowd stays complete.
+One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, 160 Hz screen, the same night match replay each time. These are real frames, not generated ones, with a full crowd.
 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
 | Before (only the crowd lightened) | 4K | 50% | 34-37 |
-| `quality` profile | 4K | 50% | 48-49 |
-| `fast` profile | 4K | 50% | **81-87** |
-| `fast` profile | 1440p | 75% | **94-97** |
+| `fast` profile | 4K | 50% | **about 160** |
 
-Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet.
+Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet, nor a day match.
 
-**What you lose.** With `quality`: shadows on the crowd, grass blades in the distance. With `fast`: also reflections, the shadows under the players and some contrast on the pitch. Results, tactics and saves are not touched.
+**What you lose.** With `quality`: shadows on the crowd and grass blades in the distance. With `fast`: also reflections, the glow around lights, some sharpness on edges, and the shadows that floodlights cast in the stands (players keep theirs). Results, tactics and saves are not touched.
 
 ## Install
 
-Save and close Football Manager first.
+First, in the game's preferences: graphics quality **Custom**, anti-aliasing **Disabled**, frame rate **240**. Then save and close Football Manager.
 
 ### Windows
 
 1. Download **FM27-Smooth-Windows.zip** from the [latest release](../../releases/latest).
 2. Right-click it > **Extract All**.
 3. Open **FM27 Smooth** in the extracted folder, type **1**, then Enter.
-4. In the game's preferences, set the graphics quality to **Custom** and the frame rate to **Automatic**.
+
+It takes a few minutes, 600 MB of disk space for the originals, and about 1.5 GB of memory while it works.
 
 ### Mac (experimental)
 
@@ -43,13 +42,16 @@ Written for the Mac version, but **not tried on a real Mac with the game yet**. 
 1. Install [Python](https://www.python.org/downloads/) if your Mac does not have it.
 2. Download **FM27-Smooth-Mac.zip** from the [latest release](../../releases/latest) and open it.
 3. Open **FM27 Smooth**. If macOS blocks it: **System Settings > Privacy & Security > Open Anyway**.
-4. Type **1**, then Enter, and choose **Custom** and **Automatic** in the game as above.
+4. Type **1**, then Enter.
 
-If it asks you to choose Custom first, do that, close the game, and start it again.
+The gain should be smaller than on Windows: the lighter pitch and crowd shaders only exist for Windows.
 
 ## Fit it to your computer
 
 Play a match and look at the frame rate (Steam can show it). Open FM27 Smooth again, type **2** and give that number. It moves one step: lighter if the match is too slow for your screen, sharper if there is room. Repeat until it says there is nothing to change.
+
+- **Restart the game after changing any graphics preference.** Until then, matches run slower (142 frames per second fell to 119 in our test).
+- **If the image looks cut in two when the camera moves**, set the frame rate back to **Automatic**. It removes the tearing, and matches will be a little slower.
 
 ## Go back
 
@@ -60,7 +62,7 @@ Close the game, open FM27 Smooth, type **3**. The original files return, checked
 You don't have to take our word for it. Everything can be read and checked.
 
 - **Nothing hidden.** The download holds readable Python scripts. On Windows it also holds Python itself, exactly as published and signed by the Python Software Foundation.
-- **No administrator rights, no Internet access, nothing left running.** It changes 8 game files at most and one game preference, and keeps the originals.
+- **No administrator rights, no Internet access, nothing left running.** It changes game files (21 at most) and one game preference, and keeps the originals.
 - **It checks before it writes.** An unknown game version or a file changed by another mod stops it. If a write fails, the files already changed go back.
 - **Built in public.** GitHub builds each download from this code, checks the signatures and scans it with Microsoft Defender. `SHA256SUMS.txt` lets you check your copy.
 - **You may still see a warning.** Windows and macOS warn about scripts downloaded from the Internet that carry no paid signature. If your antivirus names a threat, don't bypass it: [tell us](../../issues/new/choose).

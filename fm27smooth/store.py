@@ -17,7 +17,7 @@ import zlib
 from pathlib import Path
 
 from . import SmoothError, __version__, tweaks
-from .bundle import Bundle
+from .bundle import read_bundle
 from .game import CATALOG
 
 
@@ -42,7 +42,7 @@ def _write(path, data):
 
 def _entry(raw):
     """What the catalog stores for a bundle: checksum of its content, then its size."""
-    return struct.pack("<II", zlib.crc32(Bundle(raw).data), len(raw))
+    return struct.pack("<II", zlib.crc32(read_bundle(raw).data), len(raw))
 
 
 class Store:
@@ -107,7 +107,6 @@ class Store:
                 raise SmoothError("The backup of %s is missing or damaged. Verify the game files in Steam." % name)
             return raw
         raw = self.game.read(name)
-        tweaks.apply(name, raw, {})  # refuses a file that is not original
         self._check_catalog(name, raw)
         return raw
 
@@ -127,7 +126,8 @@ class Store:
         for name in tweaks.files_for(values):
             log("Preparing %s" % name)
             raw = self._original(name)
-            new[name] = tweaks.apply(name, raw, {k: v for k, v in values.items() if tweaks.OPTIONS[k].file == name})
+            # refuses a file that is not original
+            new[name] = tweaks.apply(name, raw, {k: v for k, v in values.items() if name in tweaks.OPTIONS[k].files})
             if name not in self.state["files"]:
                 self._keep_original(name, raw)
         for name in self.state["files"]:  # changed by an earlier install, not by this one
@@ -169,11 +169,12 @@ class Store:
                 current = self.game.read(name)
                 if current != raw:
                     _write(self.game.path(name), raw)
-                    before[name] = current
+                    entry = self.state["files"].get(name)
+                    before[name] = None if entry and _sha(current) == entry["original"] else current
         except BaseException as e:
             try:
                 for name, raw in before.items():
-                    _write(self.game.path(name), raw)
+                    _write(self.game.path(name), self._backup(name).read_bytes() if raw is None else raw)
             except OSError:
                 raise SmoothError("The install stopped half-way. Close the game, then use: uninstall") from e
             if isinstance(e, OSError):

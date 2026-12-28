@@ -10,6 +10,14 @@ _INTEGRATED = re.compile(r"\b\d{3}M\b|Radeon(\(TM\))? Graphics|\bUHD\b|\bHD Grap
                          r"Arc(\(TM\))? Graphics|Arc.*\b\d{3}[VT]\b", re.I)
 _MEGAPIXELS = {"small": 2.1, "middle": 3.7, "big": 8.3}  # 1080p, 1440p, 4K
 MIN_SCALE = 0.4
+# On a Mac the shaders are different, so the settings that rely on the lighter ones are left out.
+_WITHOUT_SHADERS = {"light_shaders": 0, "smooth_nearest": 0, "upscaling_filter": 1,
+                    "player_shadows": 0, "floodlight_shadows": 0}
+
+
+def settings(profile, mac=False):
+    values = PROFILES[profile]
+    return {**values, **_WITHOUT_SHADERS} if mac and "light_shaders" in values else values
 
 
 def _round(scale):

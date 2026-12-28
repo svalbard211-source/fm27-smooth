@@ -37,8 +37,8 @@ def _apply(store, profile, scale, extra):
     """Install a profile, then set the 3D scale of the game (`scale` None: left alone)."""
     _need_closed()
     before = None if scale is None else system.render_scale(store.game)  # fails here, before any change
-    say("This can take two minutes.", "Cela peut prendre deux minutes.")
-    store.install({**tuning.PROFILES[profile], **extra}, log=lambda text: say("  " + text))
+    say("This takes a few minutes.", "Cela prend quelques minutes.")
+    store.install({**tuning.settings(profile, system.IS_MAC), **extra}, log=lambda text: say("  " + text))
     store.save(profile=profile, extra=extra)
     if scale is not None:
         store.save(original_scale=store.state.get("original_scale", before))
@@ -46,8 +46,8 @@ def _apply(store, profile, scale, extra):
     percent = "" if scale is None else "%d%%" % round(scale * 100)
     say("Installed: profile %s%s." % (profile, percent and ", 3D scale " + percent),
         "Installé : profil %s%s." % (profile, percent and ", calcul 3D à " + percent))
-    say("In the game: Preferences > graphics quality Custom, frame rate Automatic.",
-        "Dans le jeu : préférences, qualité graphique Custom, images par seconde Automatic.")
+    say("If you change a graphics setting in the game later, restart the game: until then, matches are slower.",
+        "Si tu changes ensuite un réglage graphique dans le jeu, relance-le : sinon, les matchs restent plus lents.")
 
 
 def install(args):

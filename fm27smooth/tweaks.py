@@ -6,8 +6,8 @@ If anything looks different (new game version, another mod), it stops before wri
 import math
 import struct
 
-from . import SmoothError, mesh
-from .bundle import Bundle
+from . import SmoothError, mesh, shaders
+from .bundle import read_bundle
 from .serialized import SerializedFile
 
 SETTINGS = "settings_assets_all.bundle"
@@ -15,16 +15,25 @@ GRAPHICS = "graphics_assets_all.bundle"
 SCENE = "scenes_scenes_matchplayback.bundle"
 CROWD = "match-crowd_assets_assets_data_match_crowd_fm27_runtime.bundle"
 PITCH = "art-stadiums-pitch_assets_all.bundle"
+WEATHER = "match-assets_assets_all.bundle"
+STAFF = "art-props-stadiums_assets_common.bundle"
+STAFF_ITEMS = "art-props-people_assets_all.bundle"
+PLAYERS = ("art-characters-male-player_assets_all.bundle", "art-characters-female-player_assets_all.bundle")
+SHADERS = tuple("shaders_assets_%s.bundle" % name for name in (
+    "fmuber", "sdr_blendedpitchshader", "crowdpeopledirectinstanced", "crowdpeopleindirectinstanced",
+    "crowdseatsdirectinstanced", "crowdseatsindirectinstanced"))
+LAST_SHADER = "shaders_assets_finalpost.bundle"
 GROUND = "art-environments-tiles_assets_stadiums.bundle"
 ASSETS = "globalgamemanagers.assets"
 MANAGERS = "globalgamemanagers"
 
 
 class Option:
-    """One setting: the file it lives in, the game's own value, and the range allowed."""
+    """One setting: the files it changes, the game's own value, and the range allowed."""
 
-    def __init__(self, file, original, low, high, help):
-        self.file, self.original, self.low, self.high, self.help = file, original, low, high, help
+    def __init__(self, files, original, low, high, help):
+        self.files = (files,) if isinstance(files, str) else files
+        self.original, self.low, self.high, self.help = original, low, high, help
 
     def parse(self, value):
         try:
@@ -48,10 +57,15 @@ OPTIONS = {
     "grass_distance": Option(PITCH, 50.0, 0.0, 50.0, "distance of the 3D grass, in metres"),
     "simple_pitch": Option(ASSETS, 0, 0, 1, "1: the simple pitch of the game's Balanced quality"),
     "ground_last": Option(GROUND, 0, 0, 1, "1: draws the ground around the stadium last, only where it can be seen"),
+    # stadium staff
+    "staff_models": Option((STAFF, STAFF_ITEMS), 0, 0, 1,
+                           "1: simpler stewards and photographers, and no shadow for them and their equipment"),
     # floodlights and match camera
     "floodlights": Option(SCENE, 8, 2, 8, "8: original, 2: two stronger lights that cover the same pitch"),
     "floodlight_power": Option(SCENE, 59600.0, 10000.0, 200000.0, "power of each light when there are two"),
     "reflection_probes": Option(SCENE, 0, 0, 1, "0: all of them, 1: only the main one"),
+    "player_shadows": Option((SCENE, *PLAYERS), 0.0, 0.0, 1.0,
+                             "with 2 floodlights, only players, goals and ball cast their shadow, this dark"),
     "edge_smoothing": Option(SCENE, 2, 0, 2, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: SMAA"),
     # render profile
     "interface_copy": Option(SETTINGS, 1, 0, 1, "1: draws the interface in a separate image first, 0: directly"),
@@ -61,6 +75,7 @@ OPTIONS = {
     "upscaling_filter": Option(GRAPHICS, 0, 0, 4, "0: automatic, 1: bilinear, 2: nearest, 3: FSR, 4: STP"),
     "shadow_distance": Option(GRAPHICS, 80.0, 0.0, 80.0, "distance of shadows, in metres"),
     "shadow_cascades": Option(GRAPHICS, 4, 1, 4, "levels of shadow detail"),
+    "bloom": Option(WEATHER, 1, 0, 1, "glow around bright lights"),
     "match_shadow_cascades": Option(GRAPHICS, 4, 1, 4, "the same, for the profile used while a match plays"),
     # image effects
     "fx_reflections": Option(ASSETS, 1, 0, 1, "screen-space reflections"),
@@ -68,7 +83,12 @@ OPTIONS = {
     "fx_indirect_light": Option(ASSETS, 1, 0, 1, "indirect light"),
     "fx_soft_shadows": Option(ASSETS, 1, 0, 1, "extra soft shadows"),
     "fx_finish": Option(ASSETS, 1, 0, 1, "final sharpening and colour pass"),
+    "fx_debug": Option(ASSETS, 1, 0, 1, "a check of surface roughness left in the game"),
     # engine
+    "light_shaders": Option(SHADERS, 0, 0, 1, "1: shaders without the costly parts seen least (Windows only)"),
+    "smooth_nearest": Option(LAST_SHADER, 0, 0, 1, "1: smooths the image of upscaling filter 2 (Windows only)"),
+    "resident_drawer": Option(ASSETS, 1, 0, 1, "1: the processor sorts every object again for each image"),
+    "alpha_output": Option(ASSETS, 1, 0, 1, "transparency kept in the final image, which nothing shows"),
     "decal_technique": Option(ASSETS, 0, 0, 1, "0: automatic, 1: lighter technique for pitch and stadium decals"),
     "decal_layers": Option(ASSETS, 1, 0, 1, "decals limited to chosen objects"),
     "depth_first_pass": Option(ASSETS, 1, 0, 1, "1: draws the scene a first time for depth only, 0: skips it"),
@@ -99,15 +119,15 @@ def parse(values):
             raise SmoothError("%s must be one of: %s" % (key, ", ".join(map(str, _CHOICES[key]))))
         if v != OPTIONS[key].original:
             result[key] = v
-    if "floodlight_power" in result and "floodlights" not in result:
-        del result["floodlight_power"]
+    if "floodlights" not in result:
+        for key in ("floodlight_power", "player_shadows"):
+            result.pop(key, None)
     return result
 
 
 def files_for(values):
     """Game files that must change for these values."""
-    files = {OPTIONS[k].file for k in values}
-    return sorted(files)
+    return sorted({file for k in values for file in OPTIONS[k].files})
 
 
 class Editor:
@@ -153,11 +173,11 @@ def apply(file, raw, values):
         editor = Editor(raw)
         _assets(editor, values) if file == ASSETS else _managers(editor, values)
         return bytes(editor.data)
-    bundle = Bundle(raw)
+    bundle = read_bundle(raw)
+    if file in (*SHADERS, LAST_SHADER):
+        return _shader(file, bundle, bool(values))
     editor = Editor(bundle.data)
-    {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch,
-     GROUND: _ground}[file](
-        bundle, editor, values)
+    _EDITS[file](bundle, editor, values)
     data = bytes(editor.data)
     return raw if data == bundle.data else bundle.rebuild(data)
 
@@ -216,6 +236,83 @@ def _script_value(bundle, field, name=None):
 def _pitch(bundle, ed, v):
     ed.swap(_script_value(bundle, "m_maxGrassDistance"), "<f", ORIGINALS["grass_distance"],
             v.get("grass_distance", ORIGINALS["grass_distance"]), "grass_distance")
+
+
+def _shader(file, bundle, light):
+    f, = _serialized(bundle)
+    obj = _one((o for o in f.objects if o.class_id == 48), "shader")
+    content = bundle.data[obj.offset:obj.offset + obj.size]
+    new = shaders.lighten(content, f.read(obj, 20), obj.offset, shaders.changes_for(file))  # refuses unknown shaders
+    return bundle.rebuild_resized(f.replace(obj, new)) if light else bundle.raw
+
+
+def _weather(bundle, ed, v):
+    """Every weather has its own settings: remove the glow from each of them."""
+    f, = _serialized(bundle)
+    found = 0
+    for obj in f.objects:
+        if obj.class_id == 114 and any(n[2] == "highQualityFiltering" for n in obj.nodes or ()):
+            fields = f.read(obj)
+            if fields["m_Name"][1] == "Bloom":
+                at, intensity = fields["intensity.m_Value"]
+                if not intensity > 0:
+                    raise NotOriginal("bloom")
+                found += 1
+                if not v.get("bloom", 1):
+                    ed.put(at, "<f", 0.0)
+    if found != 40:
+        raise SmoothError("This game version is not supported (weather).")
+
+
+def _staff(bundle, ed, v):
+    """Stewards and photographers are the models with 4 built-in levels of detail."""
+    f, = _serialized(bundle)
+    detailed, mesh_of, renderers = set(), {}, []
+    for obj in f.objects:
+        if obj.class_id not in (23, 33, 43):
+            continue
+        fields = f.read(obj, 3)
+        if obj.class_id == 43:
+            if fields["m_MeshLodInfo.m_NumLevels"][1] == 4:
+                detailed.add(obj.path_id)
+        elif obj.class_id == 33:
+            if fields["m_Mesh.m_FileID"][1] == 0:
+                mesh_of[fields["m_GameObject.m_PathID"][1]] = fields["m_Mesh.m_PathID"][1]
+        else:
+            renderers.append(fields)
+    renderers = [r for r in renderers if mesh_of.get(r["m_GameObject.m_PathID"][1]) in detailed]
+    if len(renderers) < 50:
+        raise SmoothError("This game version is not supported (stadium staff).")
+    simple = v.get("staff_models")
+    for r in renderers:
+        ed.swap(r["m_ForceMeshLod"][0], "<h", -1, 3 if simple else -1, "staff_models")
+        ed.swap(r["m_CastShadows"][0], "<B", 1, 0 if simple else 1, "staff_models")
+
+
+def _staff_items(bundle, ed, v):
+    f, = _serialized(bundle)
+    shadows = [f.read(o, 3)["m_CastShadows"][0] for o in f.objects if o.class_id == 23]
+    if len(shadows) < 50:
+        raise SmoothError("This game version is not supported (staff equipment).")
+    for at in shadows:
+        ed.swap(at, "<B", 1, 0 if v.get("staff_models") else 1, "staff_models")
+
+
+_PITCH_SHADOWS = 128  # rendering layer that the goals and the ball already have
+
+
+def _players(bundle, ed, v):
+    f, = _serialized(bundle)
+    found = 0
+    for obj in f.objects:
+        if obj.class_id in (23, 137):  # parts of a player: body, shirt, boots
+            fields = f.read(obj, 1)
+            if fields["m_Enabled"][1] and fields["m_CastShadows"][1]:
+                found += 1
+                ed.swap(fields["m_RenderingLayerMask"][0], "<I", 1,
+                        1 | _PITCH_SHADOWS if v.get("player_shadows") else 1, "player_shadows")
+    if not found:
+        raise SmoothError("This game version is not supported (players).")
 
 
 def _ground(bundle, ed, v):
@@ -288,11 +385,13 @@ def _edge_smoothing(ed, scripts, v):
     control = _one((m for m in scripts if m["m_Script.m_PathID"][1] == _CAMERA_CONTROL), "match camera")
     wanted = v.get("edge_smoothing", 2)
     ed.swap(camera["m_Antialiasing"][0], "<i", 2, wanted, "edge_smoothing")
+    ed.swap(camera["m_AntialiasingQuality"][0], "<i", 2, 2 if wanted == 2 else 0, "edge_smoothing")
     ed.swap(control["m_Enabled"][0], "<B", 1, 1 if wanted == 2 else 0, "edge_smoothing")
 
 
 _KEPT = {"Pitch A": (1, -1), "Pitch C": (-1, 1)}  # signs of x and z: two opposite corners
 _OFF = ("Pitch B", "Pitch D", "Pitch A (Fill)", "Pitch B (Fill)", "Pitch C (Fill)", "Pitch D (Fill)")
+_SHADOW_BOX = (40.0, 3.0, 58.0)  # half of the pitch and its height: what may cast a shadow
 _LIGHT_AT, _HALF_PITCH, _MARGIN = (80.0, 100.0, 90.0), (38.0, 56.0), 5.0
 
 
@@ -333,9 +432,11 @@ def _scene(bundle, ed, v):
                         up = q["m_Father.m_PathID"][1]
                 elif "m_maxLightIntensity" in m:
                     light["control"] = m
+                elif "m_CustomShadowLayers" in m:
+                    light["layers"] = m
     small = [m for name, m in probes if name != "Reflection Probe"]
     if set(lights) != set(_KEPT) | set(_OFF) | {"Sun"} or not small \
-            or len(small) != len(probes) - 1 or any("control" not in lights[n] for n in (*_KEPT, *_OFF)):
+            or len(small) != len(probes) - 1 or any({"control", "layers"} - set(lights[n]) for n in (*_KEPT, *_OFF)):
         raise SmoothError("This game version is not supported (match scene).")
     for name in (*_KEPT, *_OFF):
         power = 6000 if "Fill" in name else 5000
@@ -372,17 +473,26 @@ def _scene(bundle, ed, v):
         ed.put(light["light"]["m_InnerSpotAngle"][0], "<f", 2 * (angle - _MARGIN))
         ed.put(light["light"]["m_CullingMask.m_Bits"][0], "<I", everything)
         ed.put(light["control"]["m_maxLightIntensity"][0], "<f", power)
+        if v.get("player_shadows"):
+            # nothing closer than the pitch casts a shadow: the stand below the light is left out
+            corner = (sx * _SHADOW_BOX[0], _SHADOW_BOX[1], sz * _SHADOW_BOX[2])
+            near = round(0.85 * math.sqrt(sum((a - b) ** 2 for a, b in zip(at, corner))), 1)
+            ed.swap(light["layers"]["m_CustomShadowLayers"][0], "<B", 0, 1, "player_shadows")
+            ed.swap(light["light"]["m_RenderingLayerMask"][0], "<I", 1, _PITCH_SHADOWS, "player_shadows")
+            ed.swap(light["light"]["m_Shadows.m_NearPlane"][0], "<f", 10, near, "player_shadows")
+            ed.swap(light["light"]["m_Shadows.m_Strength"][0], "<f", 1, v["player_shadows"], "player_shadows")
+            ed.swap(light["control"]["m_maxShadowStrength"][0], "<f", 1, v["player_shadows"], "player_shadows")
 
 
 _RENDERER = "UniversalRenderPipelineAsset_Standalone_Custom_Renderer"
 _PIPELINE = "UniversalRenderPipelineAsset_Standalone_Custom"
 _EFFECTS = {"fx_reflections": "ShinySSRR", "fx_light_map": "RadiantShadowMapRenderFeature",
             "fx_indirect_light": "RadiantRenderFeature", "fx_soft_shadows": "UmbraRenderFeature",
-            "fx_finish": "Beautify"}
+            "fx_finish": "Beautify", "fx_debug": "RoughnessDebugRenderFeature"}
 # This file has no field names: rank of each 4-byte field in the pipeline settings.
 _PIPELINE_FIELDS = {"msaa": (17, "<i"), "shadow_map": (35, "<i"), "floodlight_shadows": (38, "<i"),
                     "floodlight_shadow_map": (39, "<i"), "soft_shadows": (57, "<i"), "soft_shadow_quality": (60, "<i"),
-                    "light_cookies": (66, "<B")}
+                    "light_cookies": (66, "<B"), "alpha_output": (73, "<B"), "resident_drawer": (77, "<i")}
 _LAYERS = -134217609  # drawing layers of the Custom renderer: all but the two of the detailed pitch
 
 
@@ -428,3 +538,7 @@ def _managers(ed, v):
     at = at + len(name) + 3 & ~3
     for key, offset, fmt in (("bones", 48, "<i"), ("anisotropic", 100, "<i"), ("model_detail", 132, "<f")):
         ed.swap(at + offset, fmt, ORIGINALS[key], v.get(key, ORIGINALS[key]), key)
+
+
+_EDITS = {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch, GROUND: _ground,
+          WEATHER: _weather, STAFF: _staff, STAFF_ITEMS: _staff_items, **dict.fromkeys(PLAYERS, _players)}

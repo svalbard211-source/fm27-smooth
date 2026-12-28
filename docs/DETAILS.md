@@ -20,21 +20,28 @@ From a copy of this repository, `python -m fm27smooth` does the same with Python
 
 ## What made the difference
 
-Found by changing one thing at a time on the test PC (Radeon 780M):
+Found by changing one thing at a time on the test PC (Radeon 780M, 4K output, 3D scale 50%, night match):
 
-- **Floodlights and reflection probes.** The match scene has 8 floodlights and a stack of reflection probes, computed for every pixel. `fast` keeps two stronger lights and one probe.
-- **Pitch and stadium decals.** The automatic technique costs far more than the lighter one, which keeps the colours.
-- **The depth-only first pass.** The scene was drawn once just for depth. Skipping it: from 84-89 to 94-97 frames per second at 1440p.
-- **Distant crowd.** About 340 triangles for a spectator a few pixels tall. The far models now have about a third of that.
+- **Reflection probes and decals.** `fast` keeps one reflection probe, and the lighter technique for pitch and stadium decals.
+- **The depth-only first pass.** The scene was drawn once just for depth.
+- **The pitch and its shaders.** The pitch reads many textures and computes every light for each pixel. The lighter version keeps the colours: from about 97 to about 118 frames per second, together with lighter edge smoothing.
+- **Stewards and photographers.** They cost more than the whole crowd: 13,000 triangles each, now about 2,200, with no shadow. About 8 frames per second.
+- **The resident drawer.** The processor sorted every object of the stadium again for each image. Turning it off changes nothing on screen: from 135 to 142.
+- **Vertical sync.** "Automatic" waits for the screen. A frame rate above the screen's own removes that wait.
+- **Edge smoothing, glow and transparency kept in the final image.** About 1.5 milliseconds per image together.
 
-Tried and left out, because the image broke: turning off the lighting mode (black image) and forcing depth priming (the crowd disappears).
+Tried and left out: turning off the lighting mode (black image), forcing depth priming (the crowd disappears), removing trees and buildings (the match crashes), fewer triangles in the crowd (no gain).
+
+An overlay such as Discord's can also slow the game down: it stops Windows from showing the image directly.
 
 ## How it works
 
 - Values are changed in place in the game's own files, for the **Custom** quality level where the setting belongs to a level. The crowd, pitch and floodlight changes apply to every level.
 - Fields are found by name through Unity's type trees. The two files without names are checked against the original values. Anything unexpected stops the install before the first write.
 - Bundles are rebuilt block by block; the matching checksum in the game's catalog is updated.
-- Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (up to 180 MB). Every install starts from them. If a write fails, the files already written go back.
+- Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (about 600 MB). Every install starts from them. If a write fails, the files already written go back.
+- The lighter shaders are described in `shaders.json`: for each program, its checksum and the instructions replaced by "do nothing". It holds positions and a few rewritten instructions, no game code. Shaders are different on a Mac, so this part is left out there, with the settings that depend on it.
+- The game's filter for colour-blind players is left alone.
 - The 3D scale is the game's own Custom setting, stored with its preferences (the registry on Windows).
 
 The first settings (`install` with no profile) are a guess from the name and memory of the card. `adjust` is what fits them to your PC.
@@ -48,6 +55,7 @@ The first settings (`install` with no profile) are a guess from the name and mem
 | `game.py`, `system/` | finds the game, reads the screen and graphics card |
 | `store.py` | the only file that writes in the game folder: backup, install, undo |
 | `tweaks.py` | what each setting changes |
+| `shaders.py`, `shaders.json` | which parts of the shaders are skipped |
 | `bundle.py`, `serialized.py`, `mesh.py` | read and write Unity's file formats |
 
 ## The downloads

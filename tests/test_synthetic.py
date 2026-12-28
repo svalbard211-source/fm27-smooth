@@ -12,7 +12,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from fm27smooth import SmoothError, cli, game, mesh, store, system, tuning, tweaks
+from fm27smooth import SmoothError, cli, game, mesh, shaders, store, system, tuning, tweaks
 from fm27smooth.bundle import Bundle, lz4_compress, lz4_decompress
 from fm27smooth.system import mac
 
@@ -85,10 +85,52 @@ class Mesh(unittest.TestCase):
         self.assertAlmostEqual(area, 1, places=5)
 
 
+class Shaders(unittest.TestCase):
+    def shader(self, *programs):
+        """A Shader object with one compressed segment, and its fields as SerializedFile.read gives them."""
+        packed = lz4_compress(b"xyz" + b"".join(programs))
+        names = ("platforms.length", "platforms[0].data", "offsets[0].data.length", "offsets[0].data[0].data",
+                 "compressedLengths[0].data[0].data", "compressedBlob.length")
+        values = (1, 4, 1, 0, len(packed), len(packed))
+        blob = packed + bytes(-len(packed) % 4)
+        return struct.pack("<6I", *values) + blob + b"tail", {
+            n: (100 + 4 * i, v) for i, (n, v) in enumerate(zip(names, values))}
+
+    def test_only_listed_parts_change(self):
+        first, second = (b"DXBC" + bytes([k]) * 16 + bytes(range(80)) for k in (1, 2))
+        changes = {"programs": {"01" * 16: ["03" * 16, [6, 2], {"9": [7, 8]}]}}
+        content, fields = self.shader(first, second)
+        new = shaders.lighten(content, fields, 100, changes)
+        size, = struct.unpack_from("<I", new, 20)
+        self.assertEqual(struct.unpack_from("<I", new, 16)[0], size)
+        self.assertTrue(new.endswith(b"tail"))
+        data = lz4_decompress(new[24:24 + size])
+        cut = bytearray(b"DXBC" + b"\3" * 16 + bytes(range(80)))
+        struct.pack_into("<2I", cut, 24, 0x0100003A, 0x0100003A)
+        struct.pack_into("<2I", cut, 36, 7, 8)
+        self.assertEqual(data, b"xyz" + bytes(cut) + second)
+
+    def test_unknown_shader_is_refused(self):
+        content, fields = self.shader(b"DXBC" + bytes(100))
+        with self.assertRaises(SmoothError):
+            shaders.lighten(content, fields, 100, {"programs": {"01" * 16: ["03" * 16, [], {}]}})
+
+
 class Values(unittest.TestCase):
     def test_profiles_are_valid(self):
-        for name, values in tuning.PROFILES.items():
-            self.assertTrue(tweaks.parse(values), name)
+        for name in tuning.ORDER:
+            for on_mac in (False, True):
+                values = tweaks.parse(tuning.settings(name, on_mac))
+                self.assertTrue(values, name)
+                if on_mac:
+                    self.assertFalse([f for f in tweaks.files_for(values) if f.startswith("shaders")])
+
+    def test_shader_list(self):
+        for name in (*tweaks.SHADERS, tweaks.LAST_SHADER):
+            changes = shaders.changes_for(name)
+            self.assertTrue(changes.get("programs") or changes.get("words"), name)
+            for checksum, (new, cuts, _) in changes.get("programs", {}).items():
+                self.assertEqual((len(checksum), len(new), len(cuts) % 2), (32, 32, 0))
 
     def test_refuses_bad_values(self):
         for bad in ({"nope": 1}, {"msaa": 3}, {"model_detail": 9}, {"msaa": "x"}, {"grass_distance": "nan"}):
@@ -230,8 +272,8 @@ class InstallAndUninstall(unittest.TestCase):
         self.game = game.Game(root)
         self.pitch, self.catalog = self.game.path(tweaks.PITCH), self.game.path(game.CATALOG)
         self.write_game(b"a")
-        self.replace(tweaks, "_pitch", lambda bundle, ed, v: ed.swap(
-            5000, "<f", 50.0, v.get("grass_distance", 50.0), "grass_distance"))
+        self.replace(tweaks, "_EDITS", {tweaks.PITCH: lambda bundle, ed, v: ed.swap(
+            5000, "<f", 50.0, v.get("grass_distance", 50.0), "grass_distance")})
 
     def replace(self, target, name, value):
         patch = mock.patch.object(target, name, value)
