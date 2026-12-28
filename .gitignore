@@ -1,0 +1,11 @@
+__pycache__/
+build/
+dist/
+*.spec
+# never commit game files or their backups
+*.bundle
+*.bin
+*.assets
+*.raw
+globalgamemanagers*
+originals/

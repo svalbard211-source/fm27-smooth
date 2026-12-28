@@ -1,0 +1,21 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m unittest -v
+      - run: pip install pyinstaller==6.*
+      - run: pyinstaller --onefile --console --name FM27-Smooth --add-data "fm27smooth/profiles.json;fm27smooth" run.py
+      - run: dist\FM27-Smooth.exe settings
+      - run: gh release create ${{ github.ref_name }} dist/FM27-Smooth.exe --title "${{ github.ref_name }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
