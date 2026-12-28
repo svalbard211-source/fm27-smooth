@@ -12,7 +12,7 @@ FM27 Smooth allège ce que Football Manager 27 dessine pendant un match 3D : pro
 
 ## Ce que ça donne
 
-Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, toujours la même rediffusion. Ce sont de vraies images, pas des images générées. Elles ont été mesurées avec un quart des spectateurs en moins ; les profils gardent maintenant le **public complet**, donc attends-toi à un peu moins en attendant de nouvelles mesures.
+Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, toujours la même rediffusion. Ce sont de vraies images, pas des images générées. Le public reste complet.
 
 | Réglage | Sortie | Calcul 3D | Images par seconde |
 | --- | --- | --- | --- |

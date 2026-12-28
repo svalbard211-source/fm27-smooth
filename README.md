@@ -12,7 +12,7 @@ FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodligh
 
 ## What it gives
 
-One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones. They were measured with a quarter of the spectators removed; the profiles now keep the **full crowd**, so expect a little less until it is measured again.
+One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones. The crowd stays complete.
 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |

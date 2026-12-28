@@ -18,10 +18,6 @@ On Windows, open a terminal in the extracted folder. On a Mac, write `"./FM27 Sm
 
 From a copy of this repository, `python -m fm27smooth` does the same with Python 3.9 or later. Nothing else has to be installed.
 
-### Fewer spectators
-
-Every profile draws the full crowd. If you still need speed, `--set crowd_attendance=0.75` leaves a quarter of the spectators out.
-
 ## What made the difference
 
 Found by changing one thing at a time on the test PC (Radeon 780M):
