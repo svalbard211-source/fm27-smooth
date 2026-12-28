@@ -49,6 +49,9 @@ class GameFiles(unittest.TestCase):
     def test_quality(self):
         self.round_trip(tuning.PROFILES["quality"])
 
+    def test_balanced(self):
+        self.round_trip(tuning.PROFILES["balanced"])
+
     def test_fast(self):
         self.round_trip(tuning.PROFILES["fast"])
 

@@ -92,8 +92,8 @@ class Store:
         except SmoothError as e:
             raise SmoothError("The game files changed since the last install (game update or another mod).\n"
                               "With Steam: right-click the game > Properties > Installed Files > "
-                              "Verify integrity of game files. Then install again.") from e
-        self.state = {"files": {}, "settings": {}}
+                              "Verify integrity of game files. Then turn it on again.") from e
+        self.state.update(files={}, settings={}, seen=[])
 
     def _check_catalog(self, name, raw):
         if name.endswith(".bundle") and self.game.read(CATALOG).count(_entry(raw)) != 1:
@@ -176,7 +176,7 @@ class Store:
                 for name, raw in before.items():
                     _write(self.game.path(name), self._backup(name).read_bytes() if raw is None else raw)
             except OSError:
-                raise SmoothError("The install stopped half-way. Close the game, then use: uninstall") from e
+                raise SmoothError("The install stopped half-way. Close the game, then turn it off") from e
             if isinstance(e, OSError):
                 raise SmoothError("The game files could not be written, so nothing was changed.\n"
                                   "Close the game and try again. (%s)" % e) from e

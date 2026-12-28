@@ -42,12 +42,12 @@ jobs:
       - name: Open it as a user would
         shell: cmd
         run: |
-          echo 4| "check\FM27 Smooth\FM27 Smooth.bat"
+          echo 2| "check\FM27 Smooth\FM27 Smooth.bat"
           call "check\FM27 Smooth\FM27 Smooth.bat" settings
       - name: Without the game, it must stop with a clear message
         shell: bash
         run: |
-          "./check/FM27 Smooth/FM27 Smooth.bat" install 2> error.txt < /dev/null || true
+          "./check/FM27 Smooth/FM27 Smooth.bat" on 2> error.txt < /dev/null || true
           cat error.txt
           grep -q "Game not found" error.txt
       - uses: actions/upload-artifact@v4
@@ -64,7 +64,7 @@ jobs:
       - run: |
           shasum -a 256 -c SHA256SUMS.txt
           unzip -q FM27-Smooth-Mac.zip
-          echo 4 | "./FM27 Smooth/FM27 Smooth.command"
-          "./FM27 Smooth/FM27 Smooth.command" install 2> error.txt || true
+          echo 2 | "./FM27 Smooth/FM27 Smooth.command"
+          "./FM27 Smooth/FM27 Smooth.command" on 2> error.txt || true
           cat error.txt
           grep -q "Game not found" error.txt

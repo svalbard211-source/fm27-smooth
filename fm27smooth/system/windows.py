@@ -9,9 +9,9 @@ from pathlib import Path
 from .. import SmoothError
 
 PREFERENCES = r"Software\Sports Interactive\Football Manager 27"
-SCALE = "CustomTier.RenderScale"
 _DISPLAY_ADAPTERS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 _REG_DWORD = 4
+_NUMBERS = {4: ("<i", int), 8: ("<d", float)}  # size: format
 
 
 def app_data():
@@ -69,7 +69,7 @@ def screen():
     return width, height, struct.unpack_from("<I", mode, 184)[0]
 
 
-def preference_name(name):
+def _stored_name(name):
     """Unity stores a preference under its name followed by a hash of that name."""
     h = 5381
     for c in name.encode():
@@ -77,22 +77,24 @@ def preference_name(name):
     return "%s_h%d" % (name, h)
 
 
-def render_scale(game=None, new=None):
-    # Unity writes this number as 8 bytes under the 4-byte DWORD type. The winreg module
+def preference(game, name, new=None):
+    # Unity writes a decimal number as 8 bytes under the 4-byte DWORD type. The winreg module
     # refuses that, so the two calls below go straight to Windows.
-    api, name = ctypes.windll.advapi32, preference_name(SCALE)
+    api, name = ctypes.windll.advapi32, _stored_name(name)
     try:
         key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, PREFERENCES, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE)
-    except FileNotFoundError as e:
-        raise SmoothError("Start the game once, then try again.") from e
+    except FileNotFoundError:
+        return None
     with key:
         handle = ctypes.c_void_p(int(key))
         data, size, kind = ctypes.create_string_buffer(16), ctypes.c_ulong(16), ctypes.c_ulong()
         error = api.RegQueryValueExW(handle, name, None, ctypes.byref(kind), data, ctypes.byref(size))
-        if error or kind.value != _REG_DWORD or size.value != 8:
-            raise SmoothError("In the game, set the graphics quality to Custom once, then try again.")
+        if error or kind.value != _REG_DWORD or size.value not in _NUMBERS:
+            return None
+        fmt, to_number = _NUMBERS[size.value]
         if new is None:
-            return struct.unpack("<d", data.raw[:8])[0]
-        if api.RegSetValueExW(handle, name, 0, _REG_DWORD, struct.pack("<d", new), 8):
-            raise SmoothError("The 3D scale could not be saved.")
+            return struct.unpack(fmt, data.raw[:size.value])[0]
+        new = to_number(new)
+        if api.RegSetValueExW(handle, name, 0, _REG_DWORD, struct.pack(fmt, new), size.value):
+            raise SmoothError("The preferences of the game could not be saved.")
         return new

@@ -6,6 +6,7 @@ import sys
 from . import SmoothError, __version__, game, system, tuning, tweaks
 from .store import Store
 
+_NO_WAIT = 240  # a frame rate above the screen's own: the game stops waiting for the screen
 _french = False
 
 
@@ -24,8 +25,7 @@ def _speaks_french():
 
 
 def _open_store(args):
-    found = game.Game(args.game) if args.game else game.find()
-    return Store(found, args.backup)
+    return Store(game.Game(args.game) if args.game else game.find(), args.backup)
 
 
 def _need_closed():
@@ -33,72 +33,103 @@ def _need_closed():
         raise SmoothError("Football Manager is open. Save, close it, then try again.")
 
 
-def _apply(store, profile, scale, extra):
-    """Install a profile, then set the 3D scale of the game (`scale` None: left alone)."""
+def _fps(text):
+    if not tuning.is_number(text) or not 20 <= float(text) <= 1000:
+        raise SmoothError("A frame rate from 20 to 1000 is needed, for example 60.")
+    return float(text)
+
+
+def _this_computer(store):
+    """Card, screen and frame rates already seen here. They are forgotten on another card or screen."""
+    (card, memory), (width, height, rate) = system.graphics_card(), system.screen()
+    computer = [card, width, height]
+    if store.state.get("computer") != computer:
+        store.state.update(computer=computer, seen=[])
+    seen = {(p, s): fps for p, s, fps in store.state["seen"]}
+    return (card, memory), (width, height, rate), seen
+
+
+def _apply(store, profile, scale, extra, first=False):
+    """Change the game files, then the game's own 3D scale."""
     _need_closed()
-    before = None if scale is None else system.render_scale(store.game)  # fails here, before any change
+    before = system.preference(store.game, system.SCALE)  # stops here, before any change, if it is missing
+    if before is None:
+        raise SmoothError("In the game, set the graphics quality to Custom once, close it, then try again.")
+    original = store.state["preferences"] = {} if first else store.state.get("preferences", {})
+    original.setdefault(system.SCALE, before)
     say("This takes a few minutes.", "Cela prend quelques minutes.")
     store.install({**tuning.settings(profile, system.IS_MAC), **extra}, log=lambda text: say("  " + text))
     store.save(profile=profile, extra=extra)
-    if scale is not None:
-        store.save(original_scale=store.state.get("original_scale", before))
-        system.render_scale(store.game, scale)
-    percent = "" if scale is None else "%d%%" % round(scale * 100)
-    say("Installed: profile %s%s." % (profile, percent and ", 3D scale " + percent),
-        "Installé : profil %s%s." % (profile, percent and ", calcul 3D à " + percent))
-    say("If you change a graphics setting in the game later, restart the game: until then, matches are slower.",
-        "Si tu changes ensuite un réglage graphique dans le jeu, relance-le : sinon, les matchs restent plus lents.")
+    system.preference(store.game, system.SCALE, scale)
+    limit = system.preference(store.game, system.FRAME_RATE) if first else None
+    if limit is not None and system.screen()[2] < _NO_WAIT:
+        original.setdefault(system.FRAME_RATE, limit)
+        store.save()
+        system.preference(store.game, system.FRAME_RATE, _NO_WAIT)
+    say("On: profile %s, 3D scale %d%%." % (profile, round(scale * 100)),
+        "Activé : profil %s, calcul 3D à %d %%." % (profile, round(scale * 100)))
 
 
-def install(args):
+def turn_on(args):
     store = _open_store(args)
-    extra = dict(item.partition("=")[::2] for item in args.set or ())
+    extra = dict(item.partition("=")[::2] for item in args.set) if args.set else store.state.get("extra", {})
     tweaks.parse(extra)
     if args.scale is not None and not 0.25 <= args.scale <= 1:
         raise SmoothError("The 3D scale goes from 0.25 to 1.")
     profile, scale = args.profile, args.scale
-    if profile is None:
-        (card, memory), (width, height, rate) = system.graphics_card(), system.screen()
+    if profile is None or scale is None:
+        (card, memory), (width, height, rate), seen = _this_computer(store)
+        goal = _fps(args.fps or store.state.get("goal") or rate)
+        store.state["goal"] = goal
         say("  %s, %d x %d, %d Hz" % (card, width, height, rate))
-        profile, guess = tuning.starting_point(card, memory, width, height)
-        scale = guess if scale is None else scale
-    _apply(store, profile, scale, extra)
+        speed = tuning.guess_speed(card, memory)
+        if store.state["seen"]:
+            *choice, fps = store.state["seen"][-1]
+            speed = tuning.speed_from(choice, fps, width, height)
+        chosen = tuning.choose(goal, speed, width, height, seen)
+        profile, scale = profile or chosen[0], scale or chosen[1]
+    _apply(store, profile, scale, extra, first=store.status() != "installed")
+    say("Play a match, then come back and give the frame rate you saw.",
+        "Joue un match, puis reviens donner le nombre d'images par seconde que tu as vu.")
 
 
 def adjust(args):
-    store = _open_store(args)
+    store, fps = _open_store(args), _fps(args.fps)
     if store.status() != "installed" or "profile" not in store.state:
-        raise SmoothError("Install a profile first.")
-    target = args.target or system.screen()[2]
-    if not (1 <= args.fps <= 1000 and 1 <= target <= 1000):
-        raise SmoothError("Frame rates go from 1 to 1000.")
-    now = store.state["profile"], system.render_scale(store.game)
-    new = tuning.adjust(*now, args.fps, target)
+        raise SmoothError("Turn it on first.")
+    _, (width, height, rate), _ = _this_computer(store)
+    goal = store.state["goal"] = _fps(args.goal or store.state.get("goal") or rate)
+    now = store.state["profile"], round(system.preference(store.game, system.SCALE), 2)
+    store.state["seen"] = [s for s in store.state["seen"] if (s[0], s[1]) != now] + [[*now, fps]]
+    seen = {(p, s): f for p, s, f in store.state["seen"]}
+    new = tuning.choose(goal, tuning.speed_from(now, fps, width, height), width, height, seen)
     if new != now:
         _apply(store, *new, store.state.get("extra", {}))
-        say("Play a match again, then give the new frame rate.", "Rejoue un match, puis donne le nouveau chiffre.")
-    elif tuning.too_slow(args.fps, target):
-        say("Nothing lighter is left to try.", "Il n'y a rien de plus léger à essayer.")
+        if new not in seen:
+            say("Play a match again, then give the new frame rate.", "Rejoue un match, puis donne le nouveau chiffre.")
+            return
+    store.save()
+    if tuning.reached(goal, seen[new]):
+        say("This is the best image for your goal.", "C'est la meilleure image pour ton objectif.")
     else:
-        say("Nothing to change: this is the right setting.", "Rien à changer : c'est le bon réglage.")
+        say("This computer cannot go faster: you have the best image at its highest speed.",
+            "Cet ordinateur ne peut pas aller plus vite : tu as la meilleure image à sa vitesse maximale.")
 
 
-def uninstall(args):
+def turn_off(args):
     store = _open_store(args)
     _need_closed()
     store.uninstall()
-    if store.state.get("original_scale") is not None:
-        system.render_scale(store.game, store.state["original_scale"])
-    for note in ("original_scale", "profile", "extra"):
-        store.state.pop(note, None)
+    for name, value in store.state.pop("preferences", {}).items():
+        system.preference(store.game, name, value)
     store.save()
-    say("The original game files are back.", "Les fichiers d'origine du jeu sont remis.")
+    say("Off: the original game files are back.", "Désactivé : les fichiers d'origine du jeu sont remis.")
 
 
 def status(args):
     store = _open_store(args)
     now = store.status()
-    say(now)
+    say({"installed": "on", "original": "off", "changed": "off (the game was updated)"}[now])
     if now == "installed":
         for key, value in sorted(store.state["settings"].items()):
             say("  %s = %s (original: %s)" % (key, value, tweaks.OPTIONS[key].original))
@@ -116,17 +147,18 @@ def _parser():
     p.add_argument("--backup", help="folder for the original files, instead of the usual one")
     commands = p.add_subparsers(dest="command", required=True)
 
-    c = commands.add_parser("install", help="install; without --profile, chosen for this computer")
-    c.add_argument("--profile", choices=tuning.ORDER)
+    c = commands.add_parser("on", help="turn on, with settings chosen for this computer")
+    c.add_argument("--fps", help="frame rate you want (default: refresh rate of the screen)")
+    c.add_argument("--profile", choices=tuning.ORDER, help="choose it yourself")
     c.add_argument("--scale", type=float, help="3D scale, 0.25 to 1")
     c.add_argument("--set", action="append", metavar="KEY=VALUE", help="change one setting (see: settings)")
-    c.set_defaults(run=install)
-    c = commands.add_parser("adjust", help="next step, from the frame rate seen in a match")
-    c.add_argument("fps", type=float)
-    c.add_argument("--target", type=float, help="frame rate wanted (default: refresh rate of the screen)")
+    c.set_defaults(run=turn_on)
+    c = commands.add_parser("adjust", help="choose again, from the frame rate seen in a match")
+    c.add_argument("fps")
+    c.add_argument("--goal", help="frame rate you want")
     c.set_defaults(run=adjust)
-    commands.add_parser("uninstall", help="put the original game files back").set_defaults(run=uninstall)
-    commands.add_parser("status", help="what is installed").set_defaults(run=status)
+    commands.add_parser("off", help="put the original game files back").set_defaults(run=turn_off)
+    commands.add_parser("status", help="is it on, and with which settings").set_defaults(run=status)
     commands.add_parser("settings", help="list every setting").set_defaults(run=settings)
     return p
 
@@ -140,31 +172,70 @@ def _run(args):
         return 1
 
 
-def _menu(parser):
+def _ask(english, french):
+    say(english, french)
+    return input("> ").strip().strip('"').replace(",", ".")
+
+
+def _find_game():
+    """Options that lead to the game: none, or the folder given by the player."""
+    try:
+        game.find()
+        return []
+    except SmoothError as e:
+        say(str(e).splitlines()[0])
     while True:
-        say("\nFM27 Smooth %s\n" % __version__)
-        if system.IS_MAC:
-            say("Mac: experimental, not tried on a real Mac yet.\n",
-                "Mac : expérimental, pas encore essayé sur un vrai Mac.\n")
-        say("1  Install, with settings chosen for this computer",
-            "1  Installer, avec des réglages choisis pour cet ordinateur")
-        say("2  Adjust, after a match", "2  Ajuster, après un match")
-        say("3  Put the original game files back", "3  Remettre les fichiers d'origine du jeu")
-        say("4  Quit", "4  Quitter")
+        folder = _ask("Drag the folder of the game into this window, then press Enter.",
+                      "Fais glisser le dossier du jeu dans cette fenêtre, puis appuie sur Entrée.")
+        try:
+            game.Game(folder)
+            return ["--game", folder]
+        except SmoothError as e:
+            say(str(e))
+
+
+def _menu(parser):
+    say("\nFM27 Smooth %s" % __version__)
+    if system.IS_MAC:
+        say("Mac: experimental, not tried on a real Mac yet.", "Mac : expérimental, pas encore essayé sur un vrai Mac.")
+    where = _find_game()
+    while True:
+        store = _open_store(parser.parse_args([*where, "status"]))
+        if store.status() == "installed":
+            goal = "%d" % store.state["goal"] if "goal" in store.state else "-"
+            say("\nON. Goal: %s frames per second. Profile: %s.\n" % (goal, store.state["profile"]),
+                "\nACTIVÉ. Objectif : %s images par seconde. Profil : %s.\n" % (goal, store.state["profile"]))
+            entries = [("Turn off", "Désactiver", _menu_off),
+                       ("After a match: give the frame rate you saw",
+                        "Après un match : donner les images par seconde vues", _menu_adjust),
+                       ("Change the goal", "Changer l'objectif", _menu_on)]
+        else:
+            say("\nOFF. The game is in its original state.\n", "\nDÉSACTIVÉ. Le jeu est dans son état d'origine.\n")
+            entries = [("Turn on", "Activer", _menu_on)]
+        entries.append(("Quit", "Quitter", None))
+        for number, (english, french, _) in enumerate(entries, 1):
+            say("%d  %s" % (number, english), "%d  %s" % (number, french))
         choice = input("> ").strip()
-        if choice == "1":
-            _run(parser.parse_args(["install"]))
-        elif choice == "2":
-            say("Frame rate seen during the match:", "Images par seconde vues pendant le match :")
-            answer = input("> ").strip().replace(",", ".")
-            if answer.replace(".", "", 1).isdigit():
-                _run(parser.parse_args(["adjust", answer]))
-            else:
-                say("A number is needed, for example 60.", "Il faut un nombre, par exemple 60.")
-        elif choice == "3":
-            _run(parser.parse_args(["uninstall"]))
-        elif choice == "4":
+        if not choice.isdigit() or not 1 <= int(choice) <= len(entries):
+            continue
+        action = entries[int(choice) - 1][2]
+        if action is None:
             return 0
+        _run(parser.parse_args([*where, *action(store)]))
+
+
+def _menu_on(store):
+    goal = store.state.get("goal") or system.screen()[2]
+    answer = _ask("Frames per second you want (Enter: %d):" % goal, "Images par seconde voulues (Entrée : %d) :" % goal)
+    return ["on", "--fps", answer or str(goal)]
+
+
+def _menu_adjust(store):
+    return ["adjust", _ask("Frames per second seen during the match:", "Images par seconde vues pendant le match :")]
+
+
+def _menu_off(store):
+    return ["off"]
 
 
 def main(argv=None):
@@ -178,3 +249,6 @@ def main(argv=None):
         return _menu(parser)
     except (EOFError, KeyboardInterrupt):
         return 0
+    except SmoothError as e:
+        print("\n%s" % e, file=sys.stderr, flush=True)
+        return 1

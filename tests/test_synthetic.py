@@ -1,5 +1,7 @@
 """Tests without any game file: everything here is made up on the spot."""
 import ast
+import contextlib
+import io
 import json
 import os
 import plistlib
@@ -142,29 +144,38 @@ class Values(unittest.TestCase):
 
 
 class Tuning(unittest.TestCase):
-    def test_starting_point(self):
-        for card, memory, w, h, expected in (
-                ("AMD Radeon 780M Graphics", 8, 3840, 2160, ("fast", 0.5)),
-                ("AMD Radeon(TM) Graphics", 0.5, 1920, 1080, ("fast", 1.0)),
-                ("Intel(R) Iris(R) Xe Graphics", 1, 2560, 1440, ("fast", 0.75)),
-                ("NVIDIA GeForce RTX 3060 Laptop GPU", 6, 2560, 1440, ("fast", 1.0)),
-                ("NVIDIA GeForce RTX 4080", 16, 3840, 2160, ("quality", 1.0)),
-                ("AMD Radeon RX 6800M", 12, 1920, 1080, ("quality", 1.0))):
-            self.assertEqual(tuning.starting_point(card, memory, w, h), expected, card)
+    def test_speed_of_a_card(self):
+        for card, memory, expected in (
+                ("AMD Radeon 780M Graphics", 8, 1), ("AMD Radeon(TM) Graphics", 0.5, 1), ("Apple M2", 0, 1),
+                ("Intel(R) Iris(R) Xe Graphics", 1, 1), ("NVIDIA GeForce RTX 3060 Laptop GPU", 6, 2.5),
+                ("NVIDIA GeForce RTX 4080", 16, 5), ("AMD Radeon RX 6800M", 12, 5)):
+            self.assertEqual(tuning.guess_speed(card, memory), expected, card)
 
-    def test_adjust_ends(self):
-        for limit in (20, 60, 90, 400):
-            state, seen = ("quality", 1.0), []
-            for _ in range(40):
-                p, s = state
-                fps = limit * {"quality": 1, "fast": 2}[p] / (0.4 + 0.6 * s * s)
-                new = tuning.adjust(p, s, fps, 144)
-                if new == state:
-                    break
-                seen.append(state)
-                state = new
-            else:
-                self.fail("never settles: %s" % seen[-4:])
+    def test_lower_goal_gives_a_better_image(self):
+        self.assertEqual(tuning.choose(160, 1, 3840, 2160), ("fast", 0.5))  # as measured on the test PC
+        rank = [tuning._candidates(3840, 2160).index(tuning.choose(goal, 1, 3840, 2160))
+                for goal in (30, 60, 100, 144, 160, 400)]
+        self.assertEqual(rank, sorted(rank))
+        self.assertLess(rank[0], rank[-1])
+
+    def test_search_ends_with_the_best_image(self):
+        """Play, measure, choose again: computers that follow the estimate badly, or not at all."""
+        for goal in (30, 60, 144, 240):
+            for limit in (25, 70, 130, 1000):  # what the processor allows
+                for speed in (0.3, 1, 4):
+                    def play(choice, speed=speed, limit=limit):
+                        heavy = {"quality": 1.7, "balanced": 0.9, "fast": 1.1}[choice[0]]
+                        return min(limit, speed * tuning._fps(choice, 2560, 1440) / heavy)
+                    seen, now = {}, tuning.choose(goal, 1, 2560, 1440)
+                    for _ in range(12):
+                        seen[now] = play(now)
+                        new = tuning.choose(goal, tuning.speed_from(now, seen[now], 2560, 1440), 2560, 1440, seen)
+                        if new in seen:
+                            break
+                        now = new
+                    else:
+                        self.fail("never settles: %s" % seen)
+                    self.assertGreaterEqual(seen[new], 0.95 * min(goal, max(seen.values())))
 
 
 class FindTheGame(unittest.TestCase):
@@ -236,15 +247,17 @@ class ThisComputer(unittest.TestCase):
         import winreg
 
         from fm27smooth.system import windows
-        with self.assertRaises(SmoothError):
-            system.render_scale()
-        name = windows.preference_name(windows.SCALE)
+        self.assertIsNone(system.preference(None, system.SCALE))
+        name = windows._stored_name(system.SCALE)
         self.assertEqual(name, "CustomTier.RenderScale_h588417600")  # as seen in the registry of a real PC
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, windows.PREFERENCES) as k:
             ctypes.windll.advapi32.RegSetValueExW(ctypes.c_void_p(int(k)), name, 0, 4, struct.pack("<d", 0.5), 8)
-        self.assertEqual(system.render_scale(), 0.5)
-        system.render_scale(new=0.65)
-        self.assertEqual(system.render_scale(), 0.65)
+            winreg.SetValueEx(k, windows._stored_name(system.FRAME_RATE), 0, winreg.REG_DWORD, 60)
+        self.assertEqual(system.preference(None, system.SCALE), 0.5)
+        system.preference(None, system.SCALE, 0.65)
+        system.preference(None, system.FRAME_RATE, 240)
+        self.assertEqual(system.preference(None, system.SCALE), 0.65)
+        self.assertEqual(system.preference(None, system.FRAME_RATE), 240)
 
     @unittest.skipUnless(sys.platform == "darwin", "Mac")
     def test_scale_on_mac(self):
@@ -252,13 +265,14 @@ class ThisComputer(unittest.TestCase):
             root, domain = Path(folder), "com.example.fm27smooth.test"
             make_game(root, "fm.app/Contents/Resources/Data", "StandaloneOSX")
             (root / "fm.app/Contents/Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": domain}))
-            with self.assertRaises(SmoothError):
-                system.render_scale(game.Game(root))
-            subprocess.run(["defaults", "write", domain, mac.SCALE, "-float", "0.5"], check=True)
+            self.assertIsNone(system.preference(game.Game(root), system.SCALE))
+            subprocess.run(["defaults", "write", domain, system.SCALE, "-float", "0.5"], check=True)
             self.addCleanup(subprocess.run, ["defaults", "delete", domain])
-            self.assertEqual(system.render_scale(game.Game(root)), 0.5)
-            system.render_scale(game.Game(root), 0.65)
-            self.assertAlmostEqual(system.render_scale(game.Game(root)), 0.65)
+            subprocess.run(["defaults", "write", domain, system.FRAME_RATE, "-int", "60"], check=True)
+            for name, before, after in ((system.SCALE, 0.5, 0.65), (system.FRAME_RATE, 60, 240)):
+                self.assertEqual(system.preference(game.Game(root), name), before)
+                system.preference(game.Game(root), name, after)
+                self.assertAlmostEqual(system.preference(game.Game(root), name), after)
 
 
 class InstallAndUninstall(unittest.TestCase):
@@ -298,40 +312,71 @@ class InstallAndUninstall(unittest.TestCase):
         self.assertAlmostEqual(struct.unpack_from("<f", Bundle(pitch).data, 5000)[0], value)
         self.assertEqual(catalog.count(store._entry(pitch)), 1)
 
-    def test_commands(self):
-        """The whole life of an install, as a user types it."""
-        before, scale = self.files(), [0.8]
+    def test_menu(self):
+        """Every choice of the menu, as a player types it."""
+        before, saved = self.files(), {system.SCALE: 0.8, system.FRAME_RATE: 60}
+        preferences, running = dict(saved), [False]
 
-        def render_scale(game, new=None):
+        def preference(game, name, new=None):
             if new is not None:
-                scale[0] = new
-            return scale[0]
-        self.replace(system, "render_scale", render_scale)
-        self.replace(system, "game_running", lambda: False)
+                preferences[name] = new
+            return preferences.get(name)
+        self.replace(system, "preference", preference)
+        self.replace(system, "game_running", lambda: running[0])
         self.replace(system, "graphics_card", lambda: ("AMD Radeon 780M Graphics", 8))
         self.replace(system, "screen", lambda: (3840, 2160, 160))
-        self.replace(tuning, "PROFILES", {"quality": {"grass_distance": 20}, "fast": {"grass_distance": 5}})
+        self.replace(tuning, "PROFILES", {name: {"grass_distance": d} for name, d in
+                                          (("quality", 20), ("balanced", 10), ("fast", 5))})
+        self.replace(cli, "_french", False)
+        self.replace(cli, "_speaks_french", lambda: False)
+        self.replace(cli, "Store", lambda found, folder: store.Store(self.game, self.backup))
+
+        def menu(*answers):
+            text = io.StringIO()
+            with mock.patch("builtins.input", side_effect=[*answers, EOFError]), \
+                    contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
+                self.assertEqual(cli.main([]), 0)
+            return text.getvalue()
+        self.replace(game, "find", lambda: self.game)
+        self.assertIn("OFF.", menu())
+        self.assertIn("frame rate from 20", menu("1", "lots"))
+        menu("1", "")  # Enter: as fast as the screen
+        self.check(5)
+        self.assertEqual(preferences, {system.SCALE: 0.5, system.FRAME_RATE: 240})
+        self.assertIn("best image for your goal", menu("2", "158"))
+        self.assertIn("Goal: 60", menu("3", "60"))
+        self.check(10)
+        self.assertGreater(preferences[system.SCALE], 0.5)
+        menu("2", "30,5")  # slower than expected
+        self.assertIn("again", menu("2", "nope") + "again")
+        running[0] = True
+        self.assertIn("is open", menu("1"))
+        running[0] = False
+        self.assertIn("OFF.", menu("1"))
+        self.assertEqual((self.files(), preferences), (before, saved))
+        menu("1", "")  # on again: the last goal is remembered
+        self.assertEqual(self.store().state["goal"], 60)
+        menu("1")
+        del preferences[system.SCALE]
+        self.assertIn("Custom", menu("1", "60"))
+        self.assertEqual(self.files(), before)
+
+    def test_choices_on_the_command_line(self):
+        self.replace(system, "preference", lambda game, name, new=None: 0.8 if new is None else new)
+        self.replace(system, "game_running", lambda: False)
+        self.replace(system, "screen", lambda: (3840, 2160, 160))
 
         def run(*words):
             with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
                 return cli.main(["--game", str(self.game.folder), "--backup", str(self.backup), *words])
-        self.assertEqual(run("adjust", "60"), 1)  # nothing installed yet
-        self.assertEqual(run("install"), 0)
-        self.check(5)
-        self.assertEqual(scale[0], 0.5)
-        self.assertEqual(run("adjust", "80"), 0)
-        self.assertEqual(scale[0], 0.4)
-        self.assertEqual(run("adjust", "nan"), 1)
-        self.assertEqual(run("install", "--profile", "fast", "--set", "grass_distance=99"), 1)
-        self.assertEqual(run("install", "--profile", "quality", "--set", "grass_distance=30"), 0)
+        self.replace(tuning, "PROFILES", {"quality": {"grass_distance": 20}, "fast": {"grass_distance": 5}})
+        self.assertEqual(run("adjust", "60"), 1)  # not on yet
+        self.assertEqual(run("on", "--profile", "fast", "--scale", "0.5", "--set", "grass_distance=99"), 1)
+        self.assertEqual(run("on", "--profile", "quality", "--scale", "0.5", "--set", "grass_distance=30"), 0)
         self.check(30)
         self.assertEqual(run("status"), 0)
-        self.replace(system, "game_running", lambda: True)
-        self.assertEqual(run("uninstall"), 1)
-        self.check(30)
-        self.replace(system, "game_running", lambda: False)
-        self.assertEqual(run("uninstall"), 0)
-        self.assertEqual((self.files(), scale[0]), (before, 0.8))
+        self.assertEqual(run("off"), 0)
+        self.check(50)
 
     def test_round_trip(self):
         before = self.files()

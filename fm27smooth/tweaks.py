@@ -66,7 +66,7 @@ OPTIONS = {
     "reflection_probes": Option(SCENE, 0, 0, 1, "0: all of them, 1: only the main one"),
     "player_shadows": Option((SCENE, *PLAYERS), 0.0, 0.0, 1.0,
                              "with 2 floodlights, only players, goals and ball cast their shadow, this dark"),
-    "edge_smoothing": Option(SCENE, 2, 0, 2, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: SMAA"),
+    "edge_smoothing": Option(SCENE, 3, 0, 3, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: light SMAA, 3: SMAA"),
     # render profile
     "interface_copy": Option(SETTINGS, 1, 0, 1, "1: draws the interface in a separate image first, 0: directly"),
     "lights_per_object": Option(GRAPHICS, 8, 1, 8, "lights computed per object"),
@@ -383,10 +383,10 @@ _CAMERA_CONTROL = 4727068842518486734  # script that sets SMAA again at every ma
 def _edge_smoothing(ed, scripts, v):
     camera = _one((m for m in scripts if "m_Antialiasing" in m), "match camera")
     control = _one((m for m in scripts if m["m_Script.m_PathID"][1] == _CAMERA_CONTROL), "match camera")
-    wanted = v.get("edge_smoothing", 2)
-    ed.swap(camera["m_Antialiasing"][0], "<i", 2, wanted, "edge_smoothing")
-    ed.swap(camera["m_AntialiasingQuality"][0], "<i", 2, 2 if wanted == 2 else 0, "edge_smoothing")
-    ed.swap(control["m_Enabled"][0], "<B", 1, 1 if wanted == 2 else 0, "edge_smoothing")
+    wanted = v.get("edge_smoothing", 3)
+    ed.swap(camera["m_Antialiasing"][0], "<i", 2, min(wanted, 2), "edge_smoothing")
+    ed.swap(camera["m_AntialiasingQuality"][0], "<i", 2, 2 if wanted == 3 else 0, "edge_smoothing")
+    ed.swap(control["m_Enabled"][0], "<B", 1, 1 if wanted == 3 else 0, "edge_smoothing")
 
 
 _KEPT = {"Pitch A": (1, -1), "Pitch C": (-1, 1)}  # signs of x and z: two opposite corners

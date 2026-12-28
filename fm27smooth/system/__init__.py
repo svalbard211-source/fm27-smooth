@@ -8,16 +8,20 @@ Both modules offer the same functions:
     game_running()           is the game open?
     graphics_card()          (name, dedicated memory in GB)
     screen()                 (width, height, refresh rate) of the main screen
-    render_scale(game, new)  read the 3D scale of the game, or set it when `new` is given
+    preference(game, name, new)  read a graphics preference of the game (None: not there yet),
+                             or set it when `new` is given
 """
 import sys
 
+SCALE = "CustomTier.RenderScale"  # 1.0 is full size
+FRAME_RATE = "CustomTier.FrameRate"
+
 if sys.platform == "win32":
-    from .windows import app_data, epic_manifests, game_running, graphics_card, render_scale, screen, steam_roots
+    from .windows import app_data, epic_manifests, game_running, graphics_card, preference, screen, steam_roots
 else:
-    from .mac import app_data, epic_manifests, game_running, graphics_card, render_scale, screen, steam_roots
+    from .mac import app_data, epic_manifests, game_running, graphics_card, preference, screen, steam_roots
 
 IS_MAC = sys.platform == "darwin"
 
-__all__ = ["IS_MAC", "app_data", "epic_manifests", "game_running", "graphics_card", "render_scale",
+__all__ = ["FRAME_RATE", "IS_MAC", "SCALE", "app_data", "epic_manifests", "game_running", "graphics_card", "preference",
            "screen", "steam_roots"]

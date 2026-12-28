@@ -7,7 +7,6 @@ from pathlib import Path
 
 from .. import SmoothError
 
-SCALE = "CustomTier.RenderScale"
 _SUPPORT = Path.home() / "Library" / "Application Support"
 
 
@@ -73,18 +72,17 @@ def parse_screen(displays):
     return None
 
 
-def render_scale(game, new=None):
+def preference(game, name, new=None):
     try:
         with open(game.folder / "fm.app" / "Contents" / "Info.plist", "rb") as f:
             domain = plistlib.load(f)["CFBundleIdentifier"]
     except (OSError, KeyError, plistlib.InvalidFileException) as e:
         raise SmoothError("The preferences of the game were not found.") from e
-    read = subprocess.run(["defaults", "read", domain, SCALE], capture_output=True, text=True)
-    try:
-        current = float(read.stdout)
-    except ValueError as e:
-        raise SmoothError("In the game, set the graphics quality to Custom once, then try again.") from e
+    found = subprocess.run(["defaults", "read-type", domain, name], capture_output=True, text=True).stdout
+    number = {"Type is integer": int, "Type is float": float}.get(found.strip())
+    if number is None:
+        return None
     if new is None:
-        return current
-    _output("defaults", "write", domain, SCALE, "-float", str(new))
-    return new
+        return number(_output("defaults", "read", domain, name))
+    _output("defaults", "write", domain, name, "-int" if number is int else "-float", str(number(new)))
+    return number(new)

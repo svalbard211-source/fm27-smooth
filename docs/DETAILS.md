@@ -5,18 +5,25 @@
 On Windows, open a terminal in the extracted folder. On a Mac, write `"./FM27 Smooth.command"` instead.
 
 ```
-"FM27 Smooth.bat" install                          chosen for this computer
-"FM27 Smooth.bat" install --profile fast --scale 0.6
-"FM27 Smooth.bat" install --profile fast --set grass_distance=20 --set floodlights=8
-"FM27 Smooth.bat" adjust 72 --target 120
+"FM27 Smooth.bat" on                               for the refresh rate of your screen
+"FM27 Smooth.bat" on --fps 60                      for another goal
+"FM27 Smooth.bat" on --profile fast --scale 0.6    chosen by hand
+"FM27 Smooth.bat" on --set grass_distance=20       one setting changed, kept until the next --set
+"FM27 Smooth.bat" adjust 72                        after a match at 72 frames per second
 "FM27 Smooth.bat" status
 "FM27 Smooth.bat" settings                         every setting, with its range
-"FM27 Smooth.bat" uninstall
+"FM27 Smooth.bat" off
 ```
 
 `--game "D:\...\Football Manager 27"` goes before the command, if the game is not found.
 
 From a copy of this repository, `python -m fm27smooth` does the same with Python 3.9 or later. Nothing else has to be installed.
+
+## How it chooses
+
+There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and takes the first one that should reach your goal, starting from the best image. It keeps the 3D image at 1440p or more as long as it can.
+
+The first time, the speed of your computer is a guess from the name and memory of the card. The frame rate you give after a match replaces it, and measured numbers always win over the estimate. If even the lightest settings miss the goal, often because of the processor, it returns to the best image among the fastest ones.
 
 ## What made the difference
 
@@ -43,8 +50,6 @@ An overlay such as Discord's can also slow the game down: it stops Windows from 
 - The lighter shaders are described in `shaders.json`: for each program, its checksum and the instructions replaced by "do nothing". It holds positions and a few rewritten instructions, no game code. Shaders are different on a Mac, so this part is left out there, with the settings that depend on it.
 - The game's filter for colour-blind players is left alone.
 - The 3D scale is the game's own Custom setting, stored with its preferences (the registry on Windows).
-
-The first settings (`install` with no profile) are a guess from the name and memory of the card. `adjust` is what fits them to your PC.
 
 ## Where to look in the code
 
