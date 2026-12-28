@@ -1,88 +1,44 @@
-<p align="center"><img src="docs/banner.jpg" alt="FM27 Smooth : des matchs 3D plus fluides sur le PC que tu as déjà"></p>
+<p align="center"><img src="docs/banner.jpg" alt="FM27 Smooth"></p>
 
-<p align="center">
-  <a href="../../releases/latest"><b>Télécharger</b></a> ·
-  <a href="#installer">Installer</a> ·
-  <a href="#est-ce-fiable-">Est-ce fiable ?</a> ·
-  <a href="docs/DETAILS.md">Fonctionnement (en anglais)</a> ·
-  <a href="README.md">English</a>
-</p>
+[Télécharger](../../releases/latest) · [English](README.md) · [Détails techniques (en anglais)](docs/DETAILS.md)
 
-FM27 Smooth allège ce que Football Manager 27 dessine pendant un match 3D : projecteurs, reflets, ombres, pelouse, public lointain. **Un fichier à ouvrir pour l'activer, un autre pour le désactiver. Rien à taper.** Il vise toutes les images que ton écran peut afficher, avec la plus belle image qui le permet.
+FM27 Smooth rend les matchs 3D de Football Manager 27 plus fluides. C'est un petit script qui modifie les fichiers graphiques du jeu pour que ton PC ait moins de choses à dessiner pendant un match. Il choisit les réglages selon ta carte graphique et ton écran, et il peut remettre les fichiers d'origine.
 
-## Ce que ça donne
+Pour l'instant je ne l'ai mesuré que sur un seul PC, un mini PC sans vraie carte graphique (Radeon 780M, Ryzen 7 8845HS, écran 160 Hz). Toujours la même rediffusion d'un match de nuit, tribunes pleines, sans images générées :
 
-Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, écran 160 Hz, toujours la même rediffusion de nuit. Ce sont de vraies images, pas des images générées, avec tout le public.
+| | Avant | Après |
+| --- | --- | --- |
+| 4K | 10 images/s (High) | environ 160 images/s |
+| 1080p | 58 images/s (Custom, déjà baissé) | 164 images/s |
 
-| Taille d'image | Réglage | Calcul 3D | Images par seconde |
-| --- | --- | --- | --- |
-| 4K | Jeu d'origine, qualité High | 100 % | 10 |
-| 4K | **FM27 Smooth activé**, réglé tout seul (`fast`) | 50 % | **158-160** |
-| 1080p | Jeu d'origine, qualité Custom déjà baissée | 100 % | 58 |
-| 1080p | **FM27 Smooth activé**, réglé tout seul (`fast`) | 100 % | **164** |
-| 1080p | Pareil, profil `balanced` | 100 % | 150 |
-| 1080p | Pareil, profil `quality` | 100 % | 66 |
+En 4K, le match est calculé en demi-résolution puis agrandi, et une bonne partie du gain vient de là. En 1080p il reste en pleine résolution.
 
-Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun autre ordinateur n'a encore été mesuré, ni aucun match de jour, autre stade ou match en direct.
+L'image y perd, il faut le savoir. Sur une puce lente comme celle-ci, les tribunes sont plus plates et plus claires, les contours sont moins propres (ça se voit sur les escaliers) et en 4K le texte des panneaux de pub devient flou. Les cartes plus rapides gardent mieux l'image d'origine. Si tu l'essaies, [dis-moi ce que ça donne](../../issues/new/choose), j'aimerais avoir des chiffres d'autres PC.
 
-**Ce que tu perds.** FM27 Smooth échange de la finesse et des ombres contre de la vitesse. Ça dépend de ta carte graphique :
+## Installer sur Windows
 
-- `quality`, pour les cartes rapides : les ombres sur le public, et les brins d'herbe au loin.
-- `balanced` : aussi les reflets et les ombres dans les tribunes, qui paraissent plus claires et plus plates. Les joueurs gardent leur ombre.
-- `fast` : aussi un halo plus grossier autour des lumières et des contours moins lisses, ça se voit sur les escaliers. En 4K à 50 %, les tribunes et les textes des panneaux sont nettement moins fins.
+1. Ferme le jeu.
+2. Télécharge `FM27-Smooth-Windows.zip` dans la [dernière version](../../releases/latest) et extrais-le.
+3. Ouvre `Turn on` dans le dossier extrait et attends quelques minutes.
 
-Les résultats, la tactique et les sauvegardes ne sont pas touchés.
+Il faut environ 600 Mo de place, parce qu'il garde une copie des fichiers d'origine.
 
-## Installer
+Pour l'enlever, ferme le jeu et ouvre `Turn off`. Si tu n'as plus le dossier, « Vérifier l'intégrité des fichiers du jeu » dans Steam remet aussi les fichiers du jeu.
 
-Sauvegarde et ferme d'abord Football Manager. Il n'y a rien à régler dans le jeu.
+Si tu veux une image plus nette ou un peu plus de vitesse, change Render Scale dans les préférences du jeu. Après une mise à jour du jeu, relance `Turn on`.
 
-### Windows
+## Mac
 
-1. Télécharge **FM27-Smooth-Windows.zip** depuis la [dernière version](../../releases/latest).
-2. Clic droit dessus > **Extraire tout**.
-3. Dans le dossier extrait, ouvre **Turn on** (activer). Compte quelques minutes, il te dit quand c'est fini.
+Il y a une version Mac, mais personne ne l'a encore essayée avec le jeu, donc attends-toi à des surprises. Il te faut [Python](https://www.python.org/downloads/), ensuite c'est pareil avec `FM27-Smooth-Mac.zip`. macOS va sûrement le bloquer la première fois : Réglages Système > Confidentialité et sécurité > Ouvrir quand même. Le gain devrait être plus petit que sur Windows.
 
-Il garde les fichiers d'origine (600 Mo) et utilise environ 1,5 Go de mémoire pendant le travail.
+## À savoir avant
 
-### Mac (expérimental)
+- Ce n'est pas officiel et ça modifie les fichiers du jeu, ce que le contrat de licence peut interdire. À toi de voir.
+- Ça ne touche pas à tes sauvegardes, à ta tactique ni aux résultats.
+- Ça ne se mélange pas avec les mods qui remplacent les mêmes fichiers, comme certains packs de stades ou de public. S'il tombe sur un fichier qu'il ne connaît pas, il s'arrête et laisse le jeu comme il est.
+- Windows peut afficher un avertissement parce que les scripts ne sont pas signés. C'est du Python lisible, et le zip est fabriqué par GitHub à partir de ce code. Si ton antivirus donne le nom d'une vraie menace, ne passe pas outre et [ouvre un ticket](../../issues/new/choose).
+- C'est fait pour la version Steam. Epic devrait marcher aussi, mais je n'ai pas essayé.
 
-Écrit pour la version Mac, mais **pas encore essayé sur un vrai Mac avec le jeu**. Si les fichiers ne sont pas ceux attendus, il s'arrête sans rien changer.
+Le code a été écrit en grande partie avec Claude, une IA, et testé sur des copies des vrais fichiers du jeu.
 
-1. Installe [Python](https://www.python.org/downloads/) si ton Mac ne l'a pas.
-2. Télécharge **FM27-Smooth-Mac.zip** depuis la [dernière version](../../releases/latest) et ouvre-le.
-3. Ouvre **Turn on** (activer). Si macOS le bloque : **Réglages Système > Confidentialité et sécurité > Ouvrir quand même**.
-
-Le gain devrait être plus petit que sur Windows : la pelouse et le public allégés n'existent que pour Windows.
-
-## Ensuite
-
-- **Plus net ou plus rapide ?** Bouge **Render Scale** dans les préférences du jeu. C'est le seul réglage utile.
-- **Le désactiver :** ferme le jeu et ouvre **Turn off** (désactiver). Les fichiers d'origine reviennent, contrôlés octet par octet.
-- **Envie de retrouver une bonne partie de l'image d'origine un moment ?** Choisis la qualité **High** dans le jeu, puis **Custom** pour revenir à la fluidité. Sans relancer.
-- **Vérifie que Windows utilise toute la vitesse de ton écran :** Paramètres > Système > Affichage > Affichage avancé. FM27 Smooth te prévient si ce n'est pas le cas.
-- **Si l'image paraît coupée en deux quand la caméra bouge**, mets les images par seconde sur **Automatic** dans le jeu. La coupure disparaît, et les matchs sont un peu plus lents.
-
-Steam peut aussi remettre les fichiers d'origine : clic droit sur le jeu > **Propriétés** > **Fichiers installés** > **Vérifier l'intégrité des fichiers du jeu**.
-
-## Est-ce fiable ?
-
-Tu n'as pas à nous croire sur parole : tout peut être lu et contrôlé.
-
-- **Rien de caché.** Le téléchargement contient des scripts Python lisibles. Sur Windows, il contient aussi Python lui-même, tel que publié et signé par la Python Software Foundation.
-- **Pas de droits administrateur, pas d'accès à Internet, rien qui reste ouvert.** Il modifie des fichiers du jeu (21 au plus) et quatre préférences graphiques du jeu (qualité, anti-aliasing, échelle 3D et images par seconde), et garde les originaux.
-- **Il contrôle avant d'écrire.** Une version du jeu inconnue ou un fichier changé par un autre mod l'arrête. Si une écriture échoue, les fichiers déjà changés sont remis.
-- **Fabriqué en public.** GitHub fabrique chaque téléchargement à partir de ce code, contrôle les signatures et l'analyse avec Microsoft Defender. `SHA256SUMS.txt` permet de contrôler ta copie.
-- **Un avertissement reste possible.** Windows et macOS préviennent quand un script vient d'Internet sans signature payante. Si ton antivirus nomme une menace, ne passe pas outre : [dis-le](../../issues/new/choose).
-
-Le code a été écrit avec l'aide d'une IA (Claude), puis testé sur des copies des vrais fichiers du jeu. [Comment il est testé](docs/DETAILS.md#tests) (en anglais).
-
-## Bon à savoir
-
-- **Il n'est pas officiel et modifie les fichiers du jeu sur ton ordinateur.** Le contrat de licence du jeu peut l'interdire. C'est ton choix et ton risque.
-- **Après une mise à jour du jeu**, ouvre de nouveau **Turn on**.
-- **Les autres mods** qui remplacent les mêmes fichiers (packs de stades ou de public, par exemple) ne se mélangent pas avec lui.
-- Fait pour la version Steam, construite sur Unity 6000.3.18f1. La version Epic Games devrait être trouvée aussi, mais n'a pas été essayée.
-- Aucun fichier du jeu n'est dans ce dépôt, et aucun ne doit y être ajouté.
-
-Licence MIT. Sans lien avec Sports Interactive ni SEGA.
+Licence MIT. Aucun lien avec Sports Interactive ni SEGA.

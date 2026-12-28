@@ -2,7 +2,7 @@
 
 ## Command line
 
-**Turn on** and **Turn off** only run the commands `on` and `off`. For more control, open a terminal in the extracted folder, go to `app`, and use `..\python\python run.py` (Windows) or `python3 run.py` (Mac):
+`Turn on` and `Turn off` just run the commands `on` and `off`. For more control, open a terminal in the extracted folder, go to `app`, and use `..\python\python run.py` (Windows) or `python3 run.py` (Mac):
 
 ```
 run.py on                               chosen for this computer
@@ -21,27 +21,31 @@ From a copy of this repository, `python -m fm27smooth` does the same with Python
 
 There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and how much faster or slower your graphics card should be. It takes the image size chosen in the game and the best image that should reach the refresh rate of your screen, and keeps the 3D image at 1440p or more as long as it can.
 
-This is an estimate: only one card was measured. **Render Scale**, in the game's preferences, corrects it.
+This is an estimate: only one card was measured. If it guessed wrong, change Render Scale in the game's preferences.
+
+## If something looks off
+
+- The image looks cut in two when the camera moves: set the frame rate to Automatic in the game. Matches will be a little slower.
+- It's still not smooth: check that Windows uses the full refresh rate of your screen (Settings > System > Display > Advanced display). An overlay like Discord's can also slow the game down.
+- The install stops or fails: it needs about 1.5 GB of free memory.
 
 ## What made the difference
 
-Found by changing one thing at a time on the test PC (Radeon 780M, 4K output, 3D scale 50%, night match):
+I changed one thing at a time on the test PC (Radeon 780M, 4K, 3D scale 50%, night match). Some of these only apply to `fast` and `balanced`.
 
-- **Reflection probes and decals.** `fast` keeps one reflection probe, and the lighter technique for pitch and stadium decals.
-- **The depth-only first pass.** The scene was drawn once just for depth.
-- **The pitch and its shaders.** The pitch reads many textures and computes every light for each pixel. The lighter version keeps the colours: from about 97 to about 118 frames per second, together with lighter edge smoothing.
-- **Stewards and photographers.** They cost more than the whole crowd: 13,000 triangles each, now about 2,200, with no shadow. About 8 frames per second.
-- **The resident drawer.** The processor sorted every object of the stadium again for each image. Turning it off changes nothing on screen: from 135 to 142.
-- **Vertical sync.** "Automatic" waits for the screen. A frame rate above the screen's own removes that wait.
-- **Edge smoothing and glow.** Together they took about 1 millisecond per image. The lighter smoothing takes about 0.5 instead of 0.85, and `fast` draws the glow at a quarter of its size (0.2 instead of 0.57).
+- Stewards and photographers cost more than the whole crowd. They have 13,000 triangles each. With about 2,200 and no shadow, that's around 8 fps back.
+- The pitch reads a lot of textures and computes every light for each pixel. With a lighter version and lighter edge smoothing it went from about 97 to 118 fps.
+- Unity's "resident drawer" sorted every object in the stadium again for each frame. Without it the image is identical and it goes from 135 to 142 fps.
+- Edge smoothing now takes about 0.5 ms per frame instead of 0.85, and the glow 0.2 instead of 0.57.
+- The scene was drawn an extra time just for depth, so that pass is skipped.
+- Only one reflection probe is left, and decals use a cheaper technique.
+- With the frame rate on Automatic the game waits for the screen. Setting it above the refresh rate removes the wait.
 
-Tried and left out: turning off the lighting mode (black image), forcing depth priming (the crowd disappears), removing trees and buildings (the match crashes), fewer triangles in the crowd (no gain).
-
-An overlay such as Discord's can also slow the game down: it stops Windows from showing the image directly.
+Things that didn't work: forcing depth priming (the crowd disappears), removing trees and buildings (the match crashes), turning off the lighting mode (black image). Fewer triangles in the crowd changed almost nothing.
 
 ## How it works
 
-- Values are changed in place in the game's own files, for the **Custom** quality level where the setting belongs to a level. The crowd, pitch and floodlight changes apply to every level.
+- Values are changed in place in the game's own files, for the Custom quality level where the setting belongs to a level. The crowd, pitch and floodlight changes apply to every level.
 - Fields are found by name through Unity's type trees. The two files without names are checked against the original values. Anything unexpected stops the install before the first write.
 - Bundles are rebuilt block by block; the matching checksum in the game's catalog is updated.
 - Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (about 600 MB). Every change starts from them. If a write fails, the files already written go back.
