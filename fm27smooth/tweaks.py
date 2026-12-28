@@ -70,13 +70,12 @@ OPTIONS = {
                              "with 2 floodlights, only players, goals and ball cast their shadow, this dark"),
     "edge_smoothing": Option(SCENE, 3, 0, 3, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: light SMAA, 3: SMAA"),
     # render profile
-    "interface_copy": Option(SETTINGS, 1, 0, 1, "1: draws the interface in a separate image first, 0: directly"),
-    "lights_per_object": Option(GRAPHICS, 8, 1, 8, "lights computed per object"),
-    "hdr_precision": Option(GRAPHICS, 1, 0, 1, "1: 64-bit colour buffer, 0: 32-bit"),
-    "opaque_copy": Option(GRAPHICS, 1, 0, 1, "extra copy of the image, for effects seen through glass"),
-    "upscaling_filter": Option(GRAPHICS, 0, 0, 4, "0: automatic, 1: bilinear, 2: nearest, 3: FSR, 4: STP"),
-    "shadow_distance": Option(GRAPHICS, 80.0, 0.0, 80.0, "distance of shadows, in metres"),
-    "shadow_cascades": Option(GRAPHICS, 4, 1, 4, "levels of shadow detail"),
+    "lights_per_object": Option((GRAPHICS, ASSETS), 8, 1, 8, "lights computed per object"),
+    "hdr_precision": Option((GRAPHICS, ASSETS), 1, 0, 1, "1: 64-bit colour buffer, 0: 32-bit"),
+    "opaque_copy": Option((GRAPHICS, ASSETS), 1, 0, 1, "extra copy of the image, for effects seen through glass"),
+    "upscaling_filter": Option((GRAPHICS, ASSETS), 0, 0, 4, "0: automatic, 1: bilinear, 2: nearest, 3: FSR, 4: STP"),
+    "shadow_distance": Option((GRAPHICS, ASSETS), 80.0, 0.0, 80.0, "distance of shadows, in metres"),
+    "shadow_cascades": Option((GRAPHICS, ASSETS), 4, 1, 4, "levels of shadow detail"),
     "bloom": Option(WEATHER, 2, 0, 2, "glow around bright lights: 0 none, 1 lighter to draw, 2 original"),
     "match_shadow_cascades": Option(GRAPHICS, 4, 1, 4, "the same, for the profile used while a match plays"),
     # image effects
@@ -195,8 +194,7 @@ def _settings(bundle, ed, v):
     if a < 0 or z < 0:
         raise SmoothError("This game version is not supported (settings not found).")
     for key, field, fmt in (("crowd_fidelity", b"AllowHighFidelityCrowd", "<i"),
-                            ("crowd_shadows", b"AllowCrowdReceiveShadows", "<i"),
-                            ("interface_copy", b"AllowUIColorspaceConversion", "<i")):
+                            ("crowd_shadows", b"AllowCrowdReceiveShadows", "<i")):
         entry = struct.pack("<I", len(field)) + field
         if d.count(entry, a, z) != 1:
             raise SmoothError("This game version is not supported (settings not found).")
@@ -522,7 +520,11 @@ _EFFECTS = {"fx_reflections": "ShinySSRR", "fx_light_map": "RadiantShadowMapRend
             "fx_indirect_light": "RadiantRenderFeature", "fx_soft_shadows": "UmbraRenderFeature",
             "fx_finish": "Beautify", "fx_debug": "RoughnessDebugRenderFeature"}
 # This file has no field names: rank of each 4-byte field in the pipeline settings.
-_PIPELINE_FIELDS = {"msaa": (17, "<i"), "shadow_map": (35, "<i"), "floodlight_shadows": (38, "<i"),
+# The first six are also in GRAPHICS. The game reads them there when it starts, and here once the
+# graphics quality has been changed while it runs.
+_PIPELINE_FIELDS = {"opaque_copy": (12, "<i"), "hdr_precision": (16, "<i"), "upscaling_filter": (19, "<i"),
+                    "lights_per_object": (37, "<i"), "shadow_distance": (46, "<f"), "shadow_cascades": (47, "<i"),
+                    "msaa": (17, "<i"), "shadow_map": (35, "<i"), "floodlight_shadows": (38, "<i"),
                     "floodlight_shadow_map": (39, "<i"), "soft_shadows": (57, "<i"), "soft_shadow_quality": (60, "<i"),
                     "light_cookies": (66, "<B"), "alpha_output": (73, "<B"), "resident_drawer": (77, "<i")}
 _LAYERS = -134217609  # drawing layers of the Custom renderer: all but the two of the detailed pitch

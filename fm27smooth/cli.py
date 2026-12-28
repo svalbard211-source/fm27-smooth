@@ -52,23 +52,20 @@ def _need_closed():
         raise SmoothError("Football Manager is open. Save, close it, then try again.")
 
 
-def _apply(store, profile, scale, extra, first=False):
-    """Change the game files, then the game's own 3D scale."""
+def _apply(store, profile, scale, extra):
+    """Change the game files, then the game's own graphics preferences."""
     _need_closed()
-    before = system.preference(store.game, system.SCALE)  # stops here, before any change, if it is missing
-    if before is None:
-        raise SmoothError("In the game, set the graphics quality to Custom once, close it, then try again.")
-    original = store.state["preferences"] = {} if first else store.state.get("preferences", {})
-    original.setdefault(system.SCALE, before)
     say("This takes a few minutes.", "Cela prend quelques minutes.")
     store.install({**tuning.settings(profile, system.IS_MAC), **extra}, log=lambda text: say("  " + text))
+    original = store.state.setdefault("preferences", {})
+    wanted = {**system.CUSTOM, system.SCALE: float(scale)}
+    if system.FRAME_RATE not in original and system.screen()[2] < _NO_WAIT:
+        wanted[system.FRAME_RATE] = _NO_WAIT  # only once: the player may prefer another value
+    for name in wanted:
+        original.setdefault(name, system.preference(store.game, name))
     store.save(profile=profile, extra=extra)
-    system.preference(store.game, system.SCALE, scale)
-    limit = system.preference(store.game, system.FRAME_RATE) if first else None
-    if limit is not None and system.screen()[2] < _NO_WAIT:
-        original.setdefault(system.FRAME_RATE, limit)
-        store.save()
-        system.preference(store.game, system.FRAME_RATE, _NO_WAIT)
+    for name, value in wanted.items():
+        system.set_preference(store.game, name, value)
     say("On: profile %s, 3D scale %d%%." % (profile, round(scale * 100)),
         "Activé : profil %s, calcul 3D à %d %%." % (profile, round(scale * 100)))
 
@@ -91,7 +88,7 @@ def turn_on(args):
                 "Ensuite, active de nouveau." % fastest)
         chosen = tuning.choose(rate, tuning.speed_of(card, memory), width, height)
         profile, scale = profile or chosen[0], scale or chosen[1]
-    _apply(store, profile, scale, extra, first=store.status() != "installed")
+    _apply(store, profile, scale, extra)
     say("Sharper or faster: in the game, Preferences, Render Scale. Restart the game after a change.",
         "Plus net ou plus rapide : dans le jeu, Preferences, Render Scale. Relance le jeu après un changement.")
 
@@ -101,7 +98,7 @@ def turn_off(args):
     _need_closed()
     store.uninstall()
     for name, value in store.state.pop("preferences", {}).items():
-        system.preference(store.game, name, value)
+        system.set_preference(store.game, name, value)
     store.save()
     say("Off: the original game files are back.", "Désactivé : les fichiers d'origine du jeu sont remis.")
 

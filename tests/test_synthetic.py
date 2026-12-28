@@ -253,10 +253,14 @@ class ThisComputer(unittest.TestCase):
             ctypes.windll.advapi32.RegSetValueExW(ctypes.c_void_p(int(k)), name, 0, 4, struct.pack("<d", 0.5), 8)
             winreg.SetValueEx(k, windows._stored_name(system.FRAME_RATE), 0, winreg.REG_DWORD, 60)
         self.assertEqual(system.preference(None, system.SCALE), 0.5)
-        system.preference(None, system.SCALE, 0.65)
-        system.preference(None, system.FRAME_RATE, 240)
+        system.set_preference(None, system.SCALE, 0.65)
+        system.set_preference(None, system.FRAME_RATE, 240)
         self.assertEqual(system.preference(None, system.SCALE), 0.65)
         self.assertEqual(system.preference(None, system.FRAME_RATE), 240)
+        system.set_preference(None, system.FRAME_RATE, None)
+        self.assertIsNone(system.preference(None, system.FRAME_RATE))
+        self.assertEqual([windows._stored_name(n) for n in system.CUSTOM],
+                         ["CurrentQualityTierSave_h3058354026", "UnityGraphicsQuality_h1669003810"])
 
     @unittest.skipUnless(sys.platform == "darwin", "Mac")
     def test_scale_on_mac(self):
@@ -270,8 +274,10 @@ class ThisComputer(unittest.TestCase):
             subprocess.run(["defaults", "write", domain, system.FRAME_RATE, "-int", "60"], check=True)
             for name, before, after in ((system.SCALE, 0.5, 0.65), (system.FRAME_RATE, 60, 240)):
                 self.assertEqual(system.preference(game.Game(root), name), before)
-                system.preference(game.Game(root), name, after)
+                system.set_preference(game.Game(root), name, after)
                 self.assertAlmostEqual(system.preference(game.Game(root), name), after)
+                system.set_preference(game.Game(root), name, None)
+                self.assertIsNone(system.preference(game.Game(root), name))
 
 
 class InstallAndUninstall(unittest.TestCase):
@@ -312,14 +318,15 @@ class InstallAndUninstall(unittest.TestCase):
         self.assertEqual(catalog.count(store._entry(pitch)), 1)
 
     def test_on_and_off(self):
-        before, saved = self.files(), {system.SCALE: 0.8, system.FRAME_RATE: 60}
+        before, saved = self.files(), {"CurrentQualityTierSave": 0, system.FRAME_RATE: 60}
         preferences = dict(saved)
 
-        def preference(game, name, new=None):
-            if new is not None:
-                preferences[name] = new
-            return preferences.get(name)
-        self.replace(system, "preference", preference)
+        def set_preference(game, name, value):
+            preferences[name] = value
+            if value is None:
+                del preferences[name]
+        self.replace(system, "preference", lambda game, name: preferences.get(name))
+        self.replace(system, "set_preference", set_preference)
         self.replace(system, "game_running", lambda: False)
         self.replace(system, "graphics_card", lambda: ("AMD Radeon 780M Graphics", 8))
         self.replace(system, "screen", lambda: (3840, 2160, 160))
@@ -334,7 +341,7 @@ class InstallAndUninstall(unittest.TestCase):
         self.assertEqual(run("off")[0], 0)  # nothing to undo
         self.assertEqual(run("on")[0], 0)
         self.check(5)
-        self.assertEqual(preferences, {system.SCALE: 0.5, system.FRAME_RATE: 240})
+        self.assertEqual(preferences, {**system.CUSTOM, system.SCALE: 0.5, system.FRAME_RATE: 240})
         preferences[system.FRAME_RATE] = -1  # changed in the game
         self.assertEqual(run("on")[0], 0)
         self.assertEqual(preferences[system.FRAME_RATE], -1)
@@ -342,13 +349,10 @@ class InstallAndUninstall(unittest.TestCase):
             self.assertIn("is open", run("off")[1])
         self.assertEqual(run("off")[0], 0)
         self.assertEqual((self.files(), preferences), (before, saved))
-        del preferences[system.SCALE]
-        code, text = run("on")
-        self.assertEqual((code, self.files()), (1, before))
-        self.assertIn("Custom", text)
 
     def test_choices_on_the_command_line(self):
-        self.replace(system, "preference", lambda game, name, new=None: 0.8 if new is None else new)
+        self.replace(system, "preference", lambda game, name: 0.8)
+        self.replace(system, "set_preference", lambda game, name, value: None)
         self.replace(system, "game_running", lambda: False)
         self.replace(system, "screen", lambda: (3840, 2160, 160))
 

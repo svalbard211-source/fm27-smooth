@@ -17,7 +17,7 @@ Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur
 | Réglage | Sortie | Calcul 3D | Images par seconde |
 | --- | --- | --- | --- |
 | Avant (seulement le public allégé) | 4K | 50 % | 34-37 |
-| FM27 Smooth activé, réglé tout seul | 4K | 50 % | **157-161** |
+| FM27 Smooth activé, réglé tout seul | 4K | 50 % | **environ 150** |
 | Pareil, profil `balanced` | 4K | 100 % | 63 |
 | Pareil, profil `quality` | 4K | 50 % | 60 |
 
@@ -27,7 +27,7 @@ Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun au
 
 ## Installer
 
-D'abord, dans les préférences du jeu : qualité graphique **Custom**, anti-aliasing **Disabled**. Puis sauvegarde et ferme Football Manager.
+D'abord, mets l'anti-aliasing sur **Disabled** dans les préférences graphiques du jeu. Puis sauvegarde et ferme Football Manager.
 
 ### Windows
 
@@ -62,7 +62,7 @@ Steam peut aussi remettre les fichiers d'origine : clic droit sur le jeu > **Pro
 Tu n'as pas à nous croire sur parole : tout peut être lu et contrôlé.
 
 - **Rien de caché.** Le téléchargement contient des scripts Python lisibles. Sur Windows, il contient aussi Python lui-même, tel que publié et signé par la Python Software Foundation.
-- **Pas de droits administrateur, pas d'accès à Internet, rien qui reste ouvert.** Il modifie des fichiers du jeu (21 au plus) et deux préférences du jeu (échelle 3D et images par seconde), et garde les originaux.
+- **Pas de droits administrateur, pas d'accès à Internet, rien qui reste ouvert.** Il modifie des fichiers du jeu (21 au plus) et trois préférences graphiques du jeu (qualité, échelle 3D et images par seconde), et garde les originaux.
 - **Il contrôle avant d'écrire.** Une version du jeu inconnue ou un fichier changé par un autre mod l'arrête. Si une écriture échoue, les fichiers déjà changés sont remis.
 - **Fabriqué en public.** GitHub fabrique chaque téléchargement à partir de ce code, contrôle les signatures et l'analyse avec Microsoft Defender. `SHA256SUMS.txt` permet de contrôler ta copie.
 - **Un avertissement reste possible.** Windows et macOS préviennent quand un script vient d'Internet sans signature payante. Si ton antivirus nomme une menace, ne passe pas outre : [dis-le](../../issues/new/choose).

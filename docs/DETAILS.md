@@ -47,7 +47,7 @@ An overlay such as Discord's can also slow the game down: it stops Windows from 
 - Originals are kept in `%LOCALAPPDATA%\FM27Smooth` on Windows and `~/Library/Application Support/FM27Smooth` on a Mac (about 600 MB). Every change starts from them. If a write fails, the files already written go back.
 - The lighter shaders are described in `shaders.json`: for each program, its checksum and the instructions replaced by "do nothing". It holds positions and a few rewritten instructions, no game code. Shaders are different on a Mac, so this part is left out there, with the settings that depend on it.
 - The game's filter for colour-blind players is left alone.
-- The 3D scale is the game's own Custom setting, stored with its preferences (the registry on Windows).
+- The quality level (Custom), the 3D scale and the frame rate are the game's own preferences (the registry on Windows). Turning off puts the previous ones back.
 
 ## Where to look in the code
 

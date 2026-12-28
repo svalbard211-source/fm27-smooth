@@ -1,4 +1,5 @@
 """Windows: registry, graphics card and screen."""
+import contextlib
 import ctypes
 import itertools
 import os
@@ -12,7 +13,7 @@ from .. import SmoothError
 PREFERENCES = r"Software\Sports Interactive\Football Manager 27"
 _DISPLAY_ADAPTERS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 _REG_DWORD = 4
-_NUMBERS = {4: ("<i", int), 8: ("<d", float)}  # size: format
+_NUMBERS = {4: "<i", 8: "<d"}  # size: format
 
 
 def app_data():
@@ -91,24 +92,29 @@ def _stored_name(name):
     return "%s_h%d" % (name, h)
 
 
-def preference(game, name, new=None):
+def preference(game, name):
     # Unity writes a decimal number as 8 bytes under the 4-byte DWORD type. The winreg module
-    # refuses that, so the two calls below go straight to Windows.
-    api, name = ctypes.windll.advapi32, _stored_name(name)
+    # refuses that, so the reading and writing go straight to Windows.
     try:
-        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, PREFERENCES, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE)
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, PREFERENCES)
     except FileNotFoundError:
         return None
     with key:
-        handle = ctypes.c_void_p(int(key))
         data, size, kind = ctypes.create_string_buffer(16), ctypes.c_ulong(16), ctypes.c_ulong()
-        error = api.RegQueryValueExW(handle, name, None, ctypes.byref(kind), data, ctypes.byref(size))
+        error = ctypes.windll.advapi32.RegQueryValueExW(
+            ctypes.c_void_p(int(key)), _stored_name(name), None, ctypes.byref(kind), data, ctypes.byref(size))
         if error or kind.value != _REG_DWORD or size.value not in _NUMBERS:
             return None
-        fmt, to_number = _NUMBERS[size.value]
-        if new is None:
-            return struct.unpack(fmt, data.raw[:size.value])[0]
-        new = to_number(new)
-        if api.RegSetValueExW(handle, name, 0, _REG_DWORD, struct.pack(fmt, new), size.value):
+        return struct.unpack(_NUMBERS[size.value], data.raw[:size.value])[0]
+
+
+def set_preference(game, name, value):
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, PREFERENCES) as key:
+        if value is None:
+            with contextlib.suppress(FileNotFoundError):
+                winreg.DeleteValue(key, _stored_name(name))
+            return
+        data = struct.pack("<d" if isinstance(value, float) else "<i", value)
+        if ctypes.windll.advapi32.RegSetValueExW(
+                ctypes.c_void_p(int(key)), _stored_name(name), 0, _REG_DWORD, data, len(data)):
             raise SmoothError("The preferences of the game could not be saved.")
-        return new

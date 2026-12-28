@@ -9,13 +9,14 @@ Both modules offer the same functions:
     graphics_card()          (name, dedicated memory in GB)
     screen()                 (width, height, refresh rate) of the main screen
     fastest_rate()           the highest refresh rate this screen offers, 0 if unknown
-    preference(game, name, new)  read a graphics preference of the game (None: not there yet),
-                             or set it when `new` is given
+    preference(game, name)   a graphics preference of the game, None if it is not there yet
+    set_preference(game, name, value)  change it; None removes it
 """
 import sys
 
 SCALE = "CustomTier.RenderScale"  # 1.0 is full size
 FRAME_RATE = "CustomTier.FrameRate"
+CUSTOM = {"CurrentQualityTierSave": -1, "UnityGraphicsQuality": 4}  # what the game stores for the Custom quality
 
 if sys.platform == "win32":
     from .windows import (
@@ -26,6 +27,7 @@ if sys.platform == "win32":
         graphics_card,
         preference,
         screen,
+        set_preference,
         steam_roots,
     )
 else:
@@ -37,10 +39,11 @@ else:
         graphics_card,
         preference,
         screen,
+        set_preference,
         steam_roots,
     )
 
 IS_MAC = sys.platform == "darwin"
 
-__all__ = ["FRAME_RATE", "IS_MAC", "SCALE", "app_data", "epic_manifests", "fastest_rate", "game_running",
-           "graphics_card", "preference", "screen", "steam_roots"]
+__all__ = ["CUSTOM", "FRAME_RATE", "IS_MAC", "SCALE", "app_data", "epic_manifests", "fastest_rate", "game_running",
+           "graphics_card", "preference", "screen", "set_preference", "steam_roots"]

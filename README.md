@@ -17,7 +17,7 @@ One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
 | Before (only the crowd lightened) | 4K | 50% | 34-37 |
-| FM27 Smooth on, chosen by itself | 4K | 50% | **157-161** |
+| FM27 Smooth on, chosen by itself | 4K | 50% | **about 150** |
 | Same, `balanced` profile | 4K | 100% | 63 |
 | Same, `quality` profile | 4K | 50% | 60 |
 
@@ -27,7 +27,7 @@ Your numbers will differ. [Share them](../../issues/new/choose): no other comput
 
 ## Install
 
-First, in the game's preferences: graphics quality **Custom**, anti-aliasing **Disabled**. Then save and close Football Manager.
+First, set anti-aliasing to **Disabled** in the game's graphics preferences. Then save and close Football Manager.
 
 ### Windows
 
@@ -62,7 +62,7 @@ Steam can also bring the original files back: right-click the game > **Propertie
 You don't have to take our word for it. Everything can be read and checked.
 
 - **Nothing hidden.** The download holds readable Python scripts. On Windows it also holds Python itself, exactly as published and signed by the Python Software Foundation.
-- **No administrator rights, no Internet access, nothing left running.** It changes game files (21 at most) and two game preferences (3D scale and frame rate), and keeps the originals.
+- **No administrator rights, no Internet access, nothing left running.** It changes game files (21 at most) and three graphics preferences of the game (quality, 3D scale and frame rate), and keeps the originals.
 - **It checks before it writes.** An unknown game version or a file changed by another mod stops it. If a write fails, the files already changed go back.
 - **Built in public.** GitHub builds each download from this code, checks the signatures and scans it with Microsoft Defender. `SHA256SUMS.txt` lets you check your copy.
 - **You may still see a warning.** Windows and macOS warn about scripts downloaded from the Internet that carry no paid signature. If your antivirus names a threat, don't bypass it: [tell us](../../issues/new/choose).

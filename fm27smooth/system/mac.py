@@ -76,17 +76,23 @@ def parse_screen(displays):
     return None
 
 
-def preference(game, name, new=None):
+def _domain(game):
     try:
         with open(game.folder / "fm.app" / "Contents" / "Info.plist", "rb") as f:
-            domain = plistlib.load(f)["CFBundleIdentifier"]
+            return plistlib.load(f)["CFBundleIdentifier"]
     except (OSError, KeyError, plistlib.InvalidFileException) as e:
         raise SmoothError("The preferences of the game were not found.") from e
+
+
+def preference(game, name):
+    domain = _domain(game)
     found = subprocess.run(["defaults", "read-type", domain, name], capture_output=True, text=True).stdout
     number = {"Type is integer": int, "Type is float": float}.get(found.strip())
-    if number is None:
-        return None
-    if new is None:
-        return number(_output("defaults", "read", domain, name))
-    _output("defaults", "write", domain, name, "-int" if number is int else "-float", str(number(new)))
-    return number(new)
+    return number(_output("defaults", "read", domain, name)) if number else None
+
+
+def set_preference(game, name, value):
+    if value is None:
+        subprocess.run(["defaults", "delete", _domain(game), name], capture_output=True)
+    else:
+        _output("defaults", "write", _domain(game), name, "-float" if isinstance(value, float) else "-int", str(value))
