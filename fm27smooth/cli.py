@@ -70,6 +70,14 @@ def _apply(store, profile, scale, extra):
         "Activé : profil %s, calcul 3D à %d %%." % (profile, round(scale * 100)))
 
 
+def _image_size(store, width, height):
+    """The size chosen in the game when it is smaller than the screen's."""
+    native, *size = (system.preference(store.game, name) for name in (system.USE_NATIVE, *system.SIZE))
+    if native != 1 and all(size) and size[0] <= width and size[1] <= height:
+        return size
+    return width, height
+
+
 def turn_on(args):
     store = _open_store(args)
     extra = dict(item.partition("=")[::2] for item in args.set or ())
@@ -79,6 +87,7 @@ def turn_on(args):
     profile, scale = args.profile, args.scale
     if profile is None or scale is None:
         (card, memory), (width, height, rate) = system.graphics_card(), system.screen()
+        width, height = _image_size(store, width, height)
         say("  %s, %d x %d, %d Hz" % (card, width, height, rate))
         fastest = system.fastest_rate()
         if fastest > rate + 1:  # 59 and 60 Hz are the same

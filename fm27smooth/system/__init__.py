@@ -16,6 +16,9 @@ import sys
 
 SCALE = "CustomTier.RenderScale"  # 1.0 is full size
 FRAME_RATE = "CustomTier.FrameRate"
+# Size of the game's image in pixels, and 1 when it follows the screen instead.
+SIZE = ("Screenmanager Resolution Width", "Screenmanager Resolution Height")
+USE_NATIVE = "Screenmanager Resolution Use Native"
 # The Custom quality, with anti-aliasing (MSAA) disabled, as the game stores them.
 CUSTOM = {"CurrentQualityTierSave": -1, "UnityGraphicsQuality": 4, "CustomTier.MSAAQuality": 1}
 
@@ -46,5 +49,5 @@ else:
 
 IS_MAC = sys.platform == "darwin"
 
-__all__ = ["CUSTOM", "FRAME_RATE", "IS_MAC", "SCALE", "app_data", "epic_manifests", "fastest_rate", "game_running",
+__all__ = ["CUSTOM", "FRAME_RATE", "IS_MAC", "SCALE", "SIZE", "USE_NATIVE", "app_data", "epic_manifests", "fastest_rate", "game_running",
            "graphics_card", "preference", "screen", "set_preference", "steam_roots"]

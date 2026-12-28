@@ -262,6 +262,9 @@ class ThisComputer(unittest.TestCase):
         self.assertEqual([windows._stored_name(n) for n in system.CUSTOM],
                          ["CurrentQualityTierSave_h3058354026", "UnityGraphicsQuality_h1669003810",
                           "CustomTier.MSAAQuality_h2824330817"])
+        self.assertEqual([windows._stored_name(n) for n in (*system.SIZE, system.USE_NATIVE)],
+                         ["Screenmanager Resolution Width_h182942802", "Screenmanager Resolution Height_h2627697771",
+                          "Screenmanager Resolution Use Native_h1405027254"])
 
     @unittest.skipUnless(sys.platform == "darwin", "Mac")
     def test_scale_on_mac(self):
@@ -350,6 +353,13 @@ class InstallAndUninstall(unittest.TestCase):
             self.assertIn("is open", run("off")[1])
         self.assertEqual(run("off")[0], 0)
         self.assertEqual((self.files(), preferences), (before, saved))
+
+    def test_size_chosen_in_the_game(self):
+        for native, width, height, expected in ((0, 1920, 1080, (1920, 1080)), (1, 1920, 1080, (3840, 2160)),
+                                                (None, None, None, (3840, 2160)), (0, 5120, 2880, (3840, 2160))):
+            values = dict(zip((system.USE_NATIVE, *system.SIZE), (native, width, height)))
+            with mock.patch.object(system, "preference", lambda game, name, values=values: values[name]):
+                self.assertEqual(tuple(cli._image_size(self.store(), 3840, 2160)), expected)
 
     def test_choices_on_the_command_line(self):
         self.replace(system, "preference", lambda game, name: 0.8)

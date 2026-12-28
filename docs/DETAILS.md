@@ -19,7 +19,7 @@ From a copy of this repository, `python -m fm27smooth` does the same with Python
 
 ## How it chooses
 
-There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and how much faster or slower your graphics card should be. It takes the best image that should reach the refresh rate of your screen, and keeps the 3D image at 1440p or more as long as it can.
+There are three profiles, from the best image to the lightest: `quality`, `balanced` and `fast`. Each works with a 3D scale from 40% to 100%. The program knows about how long each combination takes on the test PC, and how much faster or slower your graphics card should be. It takes the image size chosen in the game and the best image that should reach the refresh rate of your screen, and keeps the 3D image at 1440p or more as long as it can.
 
 This is an estimate: only one card was measured. **Render Scale**, in the game's preferences, corrects it.
 
