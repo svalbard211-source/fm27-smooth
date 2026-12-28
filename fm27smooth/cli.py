@@ -83,6 +83,12 @@ def turn_on(args):
     if profile is None or scale is None:
         (card, memory), (width, height, rate) = system.graphics_card(), system.screen()
         say("  %s, %d x %d, %d Hz" % (card, width, height, rate))
+        fastest = system.fastest_rate()
+        if fastest > rate + 1:  # 59 and 60 Hz are the same
+            say("  This screen can go up to %d Hz: Windows Settings > System > Display > Advanced display. "
+                "Then turn this on again." % fastest,
+                "  Cet écran peut monter à %d Hz : Paramètres Windows > Système > Affichage > Affichage avancé. "
+                "Ensuite, active de nouveau." % fastest)
         chosen = tuning.choose(rate, tuning.speed_of(card, memory), width, height)
         profile, scale = profile or chosen[0], scale or chosen[1]
     _apply(store, profile, scale, extra, first=store.status() != "installed")

@@ -143,6 +143,20 @@ class Values(unittest.TestCase):
         self.assertEqual(tweaks.parse(tweaks.ORIGINALS), {})
 
 
+class Note(unittest.TestCase):
+    def test_same_room_in_the_file(self):
+        def stored(text, source):
+            return struct.pack("<I", len(text)) + text + bytes(-len(text) % 4) + struct.pack("<i", source)
+
+        data = b"abcd" + stored(tweaks._NOTE_BEFORE, 2) + b"efgh"
+        raw = make_bundle(data)
+        self.assertEqual(tweaks.apply(tweaks.INTERFACE, raw, {}), raw)
+        self.assertEqual(Bundle(tweaks.apply(tweaks.INTERFACE, raw, {"note": 1})).data,
+                         b"abcd" + stored(tweaks._NOTE, 0) + b"efgh")
+        with self.assertRaises(SmoothError):  # changed by another mod
+            tweaks.apply(tweaks.INTERFACE, make_bundle(b"abcd" * 50), {"note": 1})
+
+
 class Tuning(unittest.TestCase):
     def test_speed_of_a_card(self):
         for card, memory, expected in (

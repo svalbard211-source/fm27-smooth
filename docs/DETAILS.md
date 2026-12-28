@@ -33,7 +33,7 @@ Found by changing one thing at a time on the test PC (Radeon 780M, 4K output, 3D
 - **Stewards and photographers.** They cost more than the whole crowd: 13,000 triangles each, now about 2,200, with no shadow. About 8 frames per second.
 - **The resident drawer.** The processor sorted every object of the stadium again for each image. Turning it off changes nothing on screen: from 135 to 142.
 - **Vertical sync.** "Automatic" waits for the screen. A frame rate above the screen's own removes that wait.
-- **Edge smoothing and glow.** Together they took about 1 millisecond per image. The lighter smoothing takes about 0.5 instead of 0.85, and `fast` turns the glow off.
+- **Edge smoothing and glow.** Together they took about 1 millisecond per image. The lighter smoothing takes about 0.5 instead of 0.85, and `fast` draws the glow at a quarter of its size (0.2 instead of 0.57).
 
 Tried and left out: turning off the lighting mode (black image), forcing depth priming (the crowd disappears), removing trees and buildings (the match crashes), fewer triangles in the crowd (no gain).
 

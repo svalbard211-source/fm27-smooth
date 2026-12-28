@@ -11,7 +11,9 @@ PROFILES = json.loads((Path(__file__).parent / "profiles.json").read_text("utf8"
 ORDER = ("quality", "balanced", "fast")  # best image first
 
 # Milliseconds per image on the test PC (Radeon 780M): a fixed part, then a part for each million pixels.
-_COST = {"quality": (7.0, 6.0), "balanced": (4.7, 1.15), "fast": (4.1, 1.0)}
+# From matches measured at two 3D scales for `quality` and `balanced`, at 50% for `fast`.
+_COST = {"quality": (9.8, 3.3), "balanced": (4.5, 1.36), "fast": (3.8, 1.2)}
+_CLOSE_ENOUGH = 0.98  # 157 frames per second count as 160
 _SHARP, _BLURRY = 3.6, 0.9  # million pixels: 1440p, and the least that still looks right
 MIN_SCALE = 0.4
 
@@ -72,4 +74,4 @@ def expected_fps(profile, scale, width, height, speed=1):
 def choose(goal, speed, width, height):
     """The best image that should reach `goal` frames per second, or the lightest settings."""
     choices = _choices(width, height)
-    return next((c for c in choices if expected_fps(*c, width, height, speed) >= goal), choices[-1])
+    return next((c for c in choices if expected_fps(*c, width, height, speed) >= goal * _CLOSE_ENOUGH), choices[-1])

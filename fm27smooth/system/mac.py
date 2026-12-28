@@ -40,7 +40,7 @@ def _displays():
 def graphics_card():
     card = parse_card(_displays())
     if not card:
-        raise SmoothError("No graphics chip found. Choose a profile yourself: install --profile fast")
+        raise SmoothError("No graphics chip found. Choose a profile yourself: run.py on --profile fast")
     return card
 
 
@@ -59,6 +59,10 @@ def screen():
     if not found:
         raise SmoothError("The screen could not be read.")
     return found
+
+
+def fastest_rate():
+    return 0  # macOS does not list the other rates of the screen
 
 
 def parse_screen(displays):

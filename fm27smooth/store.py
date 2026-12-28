@@ -73,6 +73,8 @@ class Store:
         found = set()
         for name, f in self.state["files"].items():
             sha = _sha(self.game.read(name))
+            if name in tweaks.OPTIONAL and sha not in (f["original"], *f["known"]):
+                continue
             found.add("original" if sha == f["original"] else "installed" if sha == f["known"][-1] else "changed")
         if not found or found == {"original"}:
             return "original"
@@ -81,6 +83,9 @@ class Store:
     def _forget_if_updated(self):
         """After a game update or a Steam check, start again from the new originals."""
         files = self.state["files"]
+        for name in tweaks.OPTIONAL:
+            if name in files and _sha(self.game.read(name)) not in (files[name]["original"], *files[name]["known"]):
+                del files[name]  # it now belongs to another mod
         unknown = [p for p, f in files.items() if _sha(self.game.read(p)) not in (f["original"], *f["known"])]
         if not unknown:
             return
@@ -124,10 +129,17 @@ class Store:
         self._forget_if_updated()
         new = {}
         for name in tweaks.files_for(values):
+            wanted = {k: v for k, v in values.items() if name in tweaks.OPTIONS[k].files}
             log("Preparing %s" % name)
-            raw = self._original(name)
-            # refuses a file that is not original
-            new[name] = tweaks.apply(name, raw, {k: v for k, v in values.items() if name in tweaks.OPTIONS[k].files})
+            try:
+                raw = self._original(name)
+                # refuses a file that is not original
+                new[name] = tweaks.apply(name, raw, wanted)
+            except SmoothError:
+                if name not in tweaks.OPTIONAL:
+                    raise
+                log("Left as it is: %s" % name)
+                continue
             if name not in self.state["files"]:
                 self._keep_original(name, raw)
         for name in self.state["files"]:  # changed by an earlier install, not by this one

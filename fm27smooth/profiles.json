@@ -77,7 +77,7 @@
     "upscaling_filter": 2,
     "shadow_distance": 60,
     "shadow_cascades": 1,
-    "bloom": 0,
+    "bloom": 1,
     "match_shadow_cascades": 1,
     "fx_reflections": 0,
     "fx_light_map": 0,

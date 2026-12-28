@@ -1,5 +1,6 @@
 """Windows: registry, graphics card and screen."""
 import ctypes
+import itertools
 import os
 import struct
 import subprocess
@@ -46,7 +47,7 @@ def graphics_card():
         except OSError:
             continue
     if not cards:
-        raise SmoothError("No graphics card found. Choose a profile yourself: install --profile fast")
+        raise SmoothError("No graphics card found. Choose a profile yourself: run.py on --profile fast")
     return max(cards.items(), key=lambda card: card[1])
 
 
@@ -60,13 +61,26 @@ def _memory(key):
     return 0
 
 
-def screen():
+def _screen_mode(number):
+    """(width, height, refresh rate) of one mode of the main screen; None after the last one."""
     mode = ctypes.create_string_buffer(220)  # DEVMODEW, whose size is stored at offset 68
     struct.pack_into("<H", mode, 68, len(mode))
-    if not ctypes.windll.user32.EnumDisplaySettingsW(None, -1, mode):
+    if not ctypes.windll.user32.EnumDisplaySettingsW(None, number, mode):
+        return None
+    return (*struct.unpack_from("<II", mode, 172), struct.unpack_from("<I", mode, 184)[0])
+
+
+def screen():
+    now = _screen_mode(-1)
+    if not now:
         raise SmoothError("The screen could not be read.")
-    width, height = struct.unpack_from("<II", mode, 172)
-    return width, height, struct.unpack_from("<I", mode, 184)[0]
+    return now
+
+
+def fastest_rate():
+    """The highest refresh rate the main screen offers at its present size."""
+    size, modes = screen()[:2], map(_screen_mode, itertools.count())
+    return max((m[2] for m in itertools.takewhile(bool, modes) if m[:2] == size), default=0)
 
 
 def _stored_name(name):

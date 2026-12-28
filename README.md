@@ -17,11 +17,13 @@ One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
 | Before (only the crowd lightened) | 4K | 50% | 34-37 |
-| FM27 Smooth on | 4K | 50% | **about 160** |
+| FM27 Smooth on, chosen by itself | 4K | 50% | **157-161** |
+| Same, `balanced` profile | 4K | 100% | 63 |
+| Same, `quality` profile | 4K | 50% | 60 |
 
 Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet, nor a day match.
 
-**What you lose.** A fast graphics card loses little: shadows on the crowd and grass blades in the distance (`quality` profile). A slower one also loses reflections and the shadows that floodlights cast in the stands, while players keep theirs (`balanced`). The lightest profile, `fast`, also removes the glow around lights and some sharpness on edges. Results, tactics and saves are not touched.
+**What you lose.** A fast graphics card loses little: shadows on the crowd and grass blades in the distance (`quality` profile). A slower one also loses reflections and the shadows that floodlights cast in the stands, while players keep theirs (`balanced`). The lightest profile, `fast`, also draws a coarser glow around lights and loses some sharpness on edges. Results, tactics and saves are not touched.
 
 ## Install
 
@@ -50,6 +52,7 @@ The gain should be smaller than on Windows: the lighter pitch and crowd shaders 
 - **Sharper or faster?** Move **Render Scale** in the game's own preferences. That is the only setting you need.
 - **Turn it off:** close the game and open **Turn off**. The original files return, checked byte for byte.
 - **Restart the game after changing a graphics preference.** Until then, matches run slower (142 frames per second fell to 119 in our test).
+- **Check that Windows uses the full speed of your screen:** Settings > System > Display > Advanced display. FM27 Smooth tells you if it does not.
 - **If the image looks cut in two when the camera moves**, set the frame rate to **Automatic** in the game. The tearing goes away, and matches will be a little slower.
 
 Steam can also bring the original files back: right-click the game > **Properties** > **Installed Files** > **Verify integrity of game files**.

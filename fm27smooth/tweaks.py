@@ -24,8 +24,10 @@ SHADERS = tuple("shaders_assets_%s.bundle" % name for name in (
     "crowdseatsdirectinstanced", "crowdseatsindirectinstanced"))
 LAST_SHADER = "shaders_assets_finalpost.bundle"
 GROUND = "art-environments-tiles_assets_stadiums.bundle"
+INTERFACE = "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
 ASSETS = "globalgamemanagers.assets"
 MANAGERS = "globalgamemanagers"
+OPTIONAL = (INTERFACE,)  # left alone, without stopping the rest, when another mod changed it
 
 
 class Option:
@@ -75,7 +77,7 @@ OPTIONS = {
     "upscaling_filter": Option(GRAPHICS, 0, 0, 4, "0: automatic, 1: bilinear, 2: nearest, 3: FSR, 4: STP"),
     "shadow_distance": Option(GRAPHICS, 80.0, 0.0, 80.0, "distance of shadows, in metres"),
     "shadow_cascades": Option(GRAPHICS, 4, 1, 4, "levels of shadow detail"),
-    "bloom": Option(WEATHER, 1, 0, 1, "glow around bright lights"),
+    "bloom": Option(WEATHER, 2, 0, 2, "glow around bright lights: 0 none, 1 lighter to draw, 2 original"),
     "match_shadow_cascades": Option(GRAPHICS, 4, 1, 4, "the same, for the profile used while a match plays"),
     # image effects
     "fx_reflections": Option(ASSETS, 1, 0, 1, "screen-space reflections"),
@@ -84,6 +86,8 @@ OPTIONS = {
     "fx_soft_shadows": Option(ASSETS, 1, 0, 1, "extra soft shadows"),
     "fx_finish": Option(ASSETS, 1, 0, 1, "final sharpening and colour pass"),
     "fx_debug": Option(ASSETS, 1, 0, 1, "a check of surface roughness left in the game"),
+    # interface
+    "note": Option(INTERFACE, 0, 0, 1, "1: the game's graphics preferences say that FM27 Smooth is on"),
     # engine
     "light_shaders": Option(SHADERS, 0, 0, 1, "1: shaders without the costly parts seen least (Windows only)"),
     "smooth_nearest": Option(LAST_SHADER, 0, 0, 1, "1: smooths the image of upscaling filter 2 (Windows only)"),
@@ -246,8 +250,32 @@ def _shader(file, bundle, light):
     return bundle.rebuild_resized(f.replace(obj, new)) if light else bundle.raw
 
 
+_NOTE_BEFORE = b"Choose the quality of graphics to watch 3D matches in."
+_NOTE = b"FM27 Smooth is on. Keep Custom for smoother 3D matches."
+_AS_WRITTEN, _TRANSLATED = 0, 2  # how the game fills a text: as it is in the file, or from its translations
+
+
+def _interface(bundle, ed, v):
+    """The line under Graphics Quality. Both sentences take the same room in the file."""
+    def stored(text):
+        return struct.pack("<I", len(text)) + text + bytes(-len(text) % 4)
+
+    before, after = stored(_NOTE_BEFORE), stored(_NOTE)
+    if bundle.data.count(before) != 1:
+        raise NotOriginal("interface")
+    at = bundle.data.index(before)
+    ed.check(at + len(before), "<i", _TRANSLATED, "interface")
+    if v.get("note"):
+        ed.data[at:at + len(before)] = after
+        ed.put(at + len(before), "<i", _AS_WRITTEN)
+
+
+# Original and lighter values: a quarter of the size, Unity's light filter, fewer steps.
+_BLOOM = {"downscale": (0, 1), "filter": (0, 1), "maxIterations": (6, 4)}
+
+
 def _weather(bundle, ed, v):
-    """Every weather has its own settings: remove the glow from each of them."""
+    """Every weather has its own settings for the glow: change all of them."""
     f, = _serialized(bundle)
     found = 0
     for obj in f.objects:
@@ -258,8 +286,12 @@ def _weather(bundle, ed, v):
                 if not intensity > 0:
                     raise NotOriginal("bloom")
                 found += 1
-                if not v.get("bloom", 1):
+                bloom = v.get("bloom", 2)
+                if bloom == 0:
                     ed.put(at, "<f", 0.0)
+                for name, (value, light) in _BLOOM.items():
+                    ed.swap(fields[name + ".m_OverrideState"][0], "<B", 0, int(bloom == 1), "bloom")
+                    ed.swap(fields[name + ".m_Value"][0], "<i", value, light if bloom == 1 else value, "bloom")
     if found != 40:
         raise SmoothError("This game version is not supported (weather).")
 
@@ -541,4 +573,5 @@ def _managers(ed, v):
 
 
 _EDITS = {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch, GROUND: _ground,
-          WEATHER: _weather, STAFF: _staff, STAFF_ITEMS: _staff_items, **dict.fromkeys(PLAYERS, _players)}
+          WEATHER: _weather, STAFF: _staff, STAFF_ITEMS: _staff_items, **dict.fromkeys(PLAYERS, _players),
+          INTERFACE: _interface}
