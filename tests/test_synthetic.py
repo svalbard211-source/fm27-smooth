@@ -180,6 +180,8 @@ class Mac(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("CI") and sys.platform in ("win32", "darwin"), "only on a throwaway machine")
 class ThisComputer(unittest.TestCase):
     def test_reads_the_computer(self):
+        if sys.platform == "darwin" and not mac._displays():
+            self.skipTest("this virtual Mac has no graphics chip")
         self.assertTrue(system.graphics_card()[0])
         self.assertFalse(system.game_running())
         if sys.platform == "win32":
