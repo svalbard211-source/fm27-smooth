@@ -11,12 +11,14 @@ both ways, entry by entry, so changes made there by other mods are kept.
 import hashlib
 import json
 import os
+import shutil
 import struct
 import zlib
 from pathlib import Path
 
 from . import SmoothError, __version__, tweaks
 from .bundle import Bundle
+from .game import CATALOG
 
 
 def _sha(data):
@@ -24,12 +26,15 @@ def _sha(data):
 
 
 def _write(path, data):
+    """Replace a file in one go: it is never left half-written."""
     tmp = path.with_name(path.name + ".fm27smooth")
     try:
         with open(tmp, "wb") as f:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
+        if path.exists():
+            shutil.copymode(path, tmp)
         os.replace(tmp, path)
     finally:
         tmp.unlink(missing_ok=True)
@@ -41,8 +46,10 @@ def _entry(raw):
 
 
 class Store:
-    def __init__(self, game, folder):
-        self.game, self.folder = Path(game), Path(folder)
+    """The link between a game and the backup of its original files."""
+
+    def __init__(self, game, folder=None):
+        self.game, self.folder = game, Path(folder or game.backup_folder())
         self.state_path = self.folder / "state.json"
         try:
             self.state = json.loads(self.state_path.read_text("utf8"))
@@ -51,25 +58,21 @@ class Store:
         except ValueError as e:
             raise SmoothError("The backup record is damaged: %s" % self.state_path) from e
 
-    # state: files -> {path: {original, known, entries}}; `known` lists the checksums this tool may meet
-    def _save(self):
+    def save(self, **notes):
+        """Write the record. For each game file it holds the checksum of the original, the
+        checksums this tool may meet (`known`) and the matching catalog entries (`entries`)."""
+        self.state.update(notes)
         self.folder.mkdir(parents=True, exist_ok=True)
         _write(self.state_path, json.dumps(self.state, indent=1).encode())
 
-    def _backup(self, path):
-        return self.folder / "originals" / path.replace("/", "__")
-
-    def _read(self, path):
-        try:
-            return (self.game / path).read_bytes()
-        except FileNotFoundError as e:
-            raise SmoothError("Game file not found: %s" % path) from e
+    def _backup(self, name):
+        return self.folder / "originals" / name
 
     def status(self):
         """'original', 'installed' or 'changed' (updated by Steam or by another tool)."""
         found = set()
-        for path, f in self.state["files"].items():
-            sha = _sha(self._read(path))
+        for name, f in self.state["files"].items():
+            sha = _sha(self.game.read(name))
             found.add("original" if sha == f["original"] else "installed" if sha == f["known"][-1] else "changed")
         if not found or found == {"original"}:
             return "original"
@@ -78,96 +81,102 @@ class Store:
     def _forget_if_updated(self):
         """After a game update or a Steam check, start again from the new originals."""
         files = self.state["files"]
-        unknown = [p for p, f in files.items() if _sha(self._read(p)) not in (f["original"], *f["known"])]
+        unknown = [p for p, f in files.items() if _sha(self.game.read(p)) not in (f["original"], *f["known"])]
         if not unknown:
             return
         try:
-            for path in files:
-                raw = self._read(path)
-                tweaks.apply(path, raw, {})
-                self._check_catalog(path, raw)
+            for name in files:
+                raw = self.game.read(name)
+                tweaks.apply(name, raw, {})
+                self._check_catalog(name, raw)
         except SmoothError as e:
             raise SmoothError("The game files changed since the last install (game update or another mod).\n"
-                              "In Steam: right-click the game > Properties > Installed Files > "
+                              "With Steam: right-click the game > Properties > Installed Files > "
                               "Verify integrity of game files. Then install again.") from e
         self.state = {"files": {}, "settings": {}}
 
-    def _check_catalog(self, path, raw):
-        if path.endswith(".bundle") and self._read(tweaks.CATALOG).count(_entry(raw)) != 1:
-            raise SmoothError("The game catalog does not match %s." % path.split("/")[-1])
+    def _check_catalog(self, name, raw):
+        if name.endswith(".bundle") and self.game.read(CATALOG).count(_entry(raw)) != 1:
+            raise SmoothError("The game catalog does not match %s." % name)
 
-    def _original(self, path):
-        f = self.state["files"].get(path)
+    def _original(self, name):
+        f = self.state["files"].get(name)
         if f:
-            raw = self._backup(path).read_bytes() if self._backup(path).exists() else b""
+            raw = self._backup(name).read_bytes() if self._backup(name).exists() else b""
             if _sha(raw) != f["original"]:
-                raise SmoothError("The backup of %s is missing or damaged. Verify the game files in Steam." % path)
+                raise SmoothError("The backup of %s is missing or damaged. Verify the game files in Steam." % name)
             return raw
-        raw = self._read(path)
-        tweaks.apply(path, raw, {})  # refuses a file that is not original
-        self._check_catalog(path, raw)
+        raw = self.game.read(name)
+        tweaks.apply(name, raw, {})  # refuses a file that is not original
+        self._check_catalog(name, raw)
         return raw
+
+    def _keep_original(self, name, raw):
+        backup = self._backup(name)
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        _write(backup, raw)
+        if backup.read_bytes() != raw:
+            raise SmoothError("The backup could not be written.")
+        self.state["files"][name] = {"original": _sha(raw), "known": [],
+                                     "entries": [_entry(raw).hex()] if name.endswith(".bundle") else []}
 
     def install(self, values, log=lambda text: None):
         values = tweaks.parse(values)
         self._forget_if_updated()
-        wanted = tweaks.files_for(values)
         new = {}
-        for path in wanted:
-            log("Preparing %s" % path.split("/")[-1])
-            raw = self._original(path)
-            changed = tweaks.apply(path, raw, {k: v for k, v in values.items() if tweaks.OPTIONS[k].path == path})
-            if path not in self.state["files"]:
-                backup = self._backup(path)
-                backup.parent.mkdir(parents=True, exist_ok=True)
-                _write(backup, raw)
-                if backup.read_bytes() != raw:
-                    raise SmoothError("The backup could not be written.")
-                self.state["files"][path] = {"original": _sha(raw), "known": [],
-                                             "entries": [_entry(raw).hex()] if path.endswith(".bundle") else []}
-            new[path] = changed
-        for path in self.state["files"]:
-            if path not in new:
-                new[path] = self._original(path)
-        self._commit(new, values)
+        for name in tweaks.files_for(values):
+            log("Preparing %s" % name)
+            raw = self._original(name)
+            new[name] = tweaks.apply(name, raw, {k: v for k, v in values.items() if tweaks.OPTIONS[k].file == name})
+            if name not in self.state["files"]:
+                self._keep_original(name, raw)
+        for name in self.state["files"]:  # changed by an earlier install, not by this one
+            if name not in new:
+                new[name] = self._original(name)
+        self._replace(new, values)
 
     def uninstall(self):
         self._forget_if_updated()
-        self._commit({path: self._original(path) for path in self.state["files"]}, {})
+        self._replace({name: self._original(name) for name in self.state["files"]}, {})
 
-    def _commit(self, new, values):
-        catalog = self._read(tweaks.CATALOG)
-        patched = catalog
-        for path, raw in new.items():
-            f = self.state["files"][path]
+    def _replace(self, new, values):
+        """Put `new` files in the game, all of them or none."""
+        catalog = self.game.read(CATALOG)
+        for name, raw in new.items():
+            known = self.state["files"][name]["known"]
             sha = _sha(raw)
-            f["known"] = [s for s in f["known"] if s != sha] + [sha]
-            if path.endswith(".bundle"):
-                entry = _entry(raw).hex()
-                if entry not in f["entries"]:
-                    f["entries"].append(entry)
-                hits = [bytes.fromhex(e) for e in f["entries"] if patched.count(bytes.fromhex(e))]
-                if len(hits) != 1 or patched.count(hits[0]) != 1:
-                    raise SmoothError("The game catalog does not match. Verify the game files in Steam.")
-                patched = patched.replace(hits[0], bytes.fromhex(entry))
-        self.state.update(settings=values, version=__version__)
-        self._save()  # before the game files, so that a crash can always be undone
+            if sha in known:
+                known.remove(sha)
+            known.append(sha)  # the last one is what the game holds now
+            if name.endswith(".bundle"):
+                catalog = self._patch_catalog(catalog, name, raw)
+        self.save(settings=values, version=__version__)  # first, so that a crash can always be undone
+        self._write_all({**new, CATALOG: catalog})
+
+    def _patch_catalog(self, catalog, name, raw):
+        entries, entry = self.state["files"][name]["entries"], _entry(raw)
+        if entry.hex() not in entries:
+            entries.append(entry.hex())
+        present = [e for e in map(bytes.fromhex, entries) if e in catalog]
+        if len(present) != 1 or catalog.count(present[0]) != 1:
+            raise SmoothError("The game catalog does not match. Verify the game files in Steam.")
+        return catalog.replace(present[0], entry)
+
+    def _write_all(self, files):
         before = {}
         try:
-            for path, raw in [*new.items(), (tweaks.CATALOG, patched)]:
-                current = self._read(path)
+            for name, raw in files.items():
+                current = self.game.read(name)
                 if current != raw:
-                    _write(self.game / path, raw)
-                    before[path] = current
+                    _write(self.game.path(name), raw)
+                    before[name] = current
         except BaseException as e:
             try:
-                for path, raw in before.items():
-                    _write(self.game / path, raw)
+                for name, raw in before.items():
+                    _write(self.game.path(name), raw)
             except OSError:
                 raise SmoothError("The install stopped half-way. Close the game, then use: uninstall") from e
-            if isinstance(e, PermissionError):
-                raise SmoothError("Windows refused to write in the game folder. Close the game and Steam, "
-                                  "then try again as administrator.") from e
             if isinstance(e, OSError):
-                raise SmoothError("The game files could not be written (%s). Nothing was changed." % e) from e
+                raise SmoothError("The game files could not be written, so nothing was changed.\n"
+                                  "Close the game and try again. (%s)" % e) from e
             raise

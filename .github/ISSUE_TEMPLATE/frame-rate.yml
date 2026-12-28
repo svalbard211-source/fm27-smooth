@@ -1,0 +1,19 @@
+name: My frame rate
+description: Share what it gives on your computer
+body:
+  - type: input
+    attributes: {label: Graphics card, placeholder: "GeForce RTX 3050"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Screen, placeholder: "1440p, 144 Hz"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Frames per second before}
+  - type: input
+    attributes: {label: Frames per second after}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Profile and 3D scale, description: Shown at the end of the installation}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Anything that looks wrong in the match}

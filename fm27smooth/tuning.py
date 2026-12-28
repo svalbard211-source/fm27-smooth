@@ -27,6 +27,10 @@ def starting_point(card, memory_gb, width, height):
     return "quality" if size == "big" else "fast", _round(math.sqrt(_MEGAPIXELS[size] * 1e6 / (width * height)))
 
 
+def too_slow(fps, target):
+    return fps < 0.92 * target
+
+
 def adjust(profile, scale, fps, target):
     """Next (profile, scale) to try, or the same one when the frame rate is right.
 
@@ -35,7 +39,7 @@ def adjust(profile, scale, fps, target):
     """
     i = ORDER.index(profile)
     ratio = fps / target
-    if ratio < 0.92:
+    if too_slow(fps, target):
         if i < len(ORDER) - 1:
             return ORDER[i + 1], scale
         # Part of the frame does not depend on the scale, so never jump further than 0.15.

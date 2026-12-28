@@ -10,21 +10,20 @@ from . import SmoothError, mesh
 from .bundle import Bundle
 from .serialized import SerializedFile
 
-AA = "fm_Data/StreamingAssets/aa/"
-WIN = AA + "StandaloneWindows64/"
-CATALOG = AA + "catalog.bin"
-SETTINGS = WIN + "settings_assets_all.bundle"
-GRAPHICS = WIN + "graphics_assets_all.bundle"
-SCENE = WIN + "scenes_scenes_matchplayback.bundle"
-CROWD = WIN + "match-crowd_assets_assets_data_match_crowd_fm27_runtime.bundle"
-PITCH = WIN + "art-stadiums-pitch_assets_all.bundle"
-ASSETS = "fm_Data/globalgamemanagers.assets"
-MANAGERS = "fm_Data/globalgamemanagers"
+SETTINGS = "settings_assets_all.bundle"
+GRAPHICS = "graphics_assets_all.bundle"
+SCENE = "scenes_scenes_matchplayback.bundle"
+CROWD = "match-crowd_assets_assets_data_match_crowd_fm27_runtime.bundle"
+PITCH = "art-stadiums-pitch_assets_all.bundle"
+ASSETS = "globalgamemanagers.assets"
+MANAGERS = "globalgamemanagers"
 
 
 class Option:
-    def __init__(self, path, original, low, high, help):
-        self.path, self.original, self.low, self.high, self.help = path, original, low, high, help
+    """One setting: the file it lives in, the game's own value, and the range allowed."""
+
+    def __init__(self, file, original, low, high, help):
+        self.file, self.original, self.low, self.high, self.help = file, original, low, high, help
 
     def parse(self, value):
         try:
@@ -103,10 +102,8 @@ def parse(values):
 
 def files_for(values):
     """Game files that must change for these values."""
-    paths = {OPTIONS[k].path for k in values}
-    if ASSETS in paths or MANAGERS in paths:
-        paths |= {ASSETS}
-    return sorted(paths)
+    files = {OPTIONS[k].file for k in values}
+    return sorted(files)
 
 
 class Editor:
@@ -146,15 +143,15 @@ def _serialized(bundle):
     return [SerializedFile(bundle.data, bundle.files()[n]) for n in names]
 
 
-def apply(path, raw, values):
+def apply(file, raw, values):
     """New content of one file. With no values, only checks that the file is original."""
-    if path in (ASSETS, MANAGERS):
+    if file in (ASSETS, MANAGERS):
         editor = Editor(raw)
-        _assets(editor, values) if path == ASSETS else _managers(editor, values)
+        _assets(editor, values) if file == ASSETS else _managers(editor, values)
         return bytes(editor.data)
     bundle = Bundle(raw)
     editor = Editor(bundle.data)
-    {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch}[path](
+    {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch}[file](
         bundle, editor, values)
     data = bytes(editor.data)
     return raw if data == bundle.data else bundle.rebuild(data)
@@ -237,29 +234,32 @@ def _crowd(bundle, ed, v):
                 raise SmoothError("This game version is not supported (crowd models).")
             stream = fields.get("m_StreamData.path", (0, ""))[1]
             at = offsets[stream.split("/")[-1]] + fields["m_StreamData.offset"][1] if stream else None
-            read = mesh.vertex_reader(d, fields, at)
+            _simplify_model(ed, fields, mesh.vertex_reader(d, fields, at), plan)
 
-            def bones(i):
-                r = {}
-                for w, j in zip(read(mesh.BONE_WEIGHTS, i), read(mesh.BONE_INDICES, i)):
-                    r[j] = r.get(j, 0) + w
-                return r
-            for level, target in plan:
-                sub = "m_SubMeshes[%d].data." % level
-                count = fields[sub + "indexCount"][1]
-                start = fields["m_IndexBuffer.length"][0] + 4 + fields[sub + "firstByte"][1]
-                if fields[sub + "baseVertex"][1] or fields[sub + "topology"][1]:
-                    raise SmoothError("This game version is not supported (crowd models).")
-                if count // 3 <= target:
-                    continue
-                index = struct.unpack_from("<%dH" % count, d, start)
-                triangles = mesh.simplify([index[i:i + 3] for i in range(0, count, 3)],
-                                          lambda i: read(mesh.POSITION, i), lambda i: read(mesh.UV, i),
-                                          bones, target)
-                if len(triangles) > target * 1.6:
-                    raise SmoothError("A crowd model cannot go down to %d triangles; try a higher value." % target)
-                struct.pack_into("<%dH" % (3 * len(triangles)), ed.data, start, *[i for t in triangles for i in t])
-                ed.put(fields[sub + "indexCount"][0], "<I", 3 * len(triangles))
+
+def _simplify_model(ed, fields, read, plan):
+    """Shorten the triangle lists of one model; `plan` holds (level of detail, triangles wanted)."""
+    def bones(i):
+        weights = {}
+        for w, j in zip(read(mesh.BONE_WEIGHTS, i), read(mesh.BONE_INDICES, i)):
+            weights[j] = weights.get(j, 0) + w
+        return weights
+
+    for level, target in plan:
+        sub = "m_SubMeshes[%d].data." % level
+        count = fields[sub + "indexCount"][1]
+        start = fields["m_IndexBuffer.length"][0] + 4 + fields[sub + "firstByte"][1]
+        if fields[sub + "baseVertex"][1] or fields[sub + "topology"][1]:
+            raise SmoothError("This game version is not supported (crowd models).")
+        if count // 3 <= target:
+            continue
+        index = struct.unpack_from("<%dH" % count, ed.original, start)
+        triangles = mesh.simplify([index[i:i + 3] for i in range(0, count, 3)],
+                                  lambda i: read(mesh.POSITION, i), lambda i: read(mesh.UV, i), bones, target)
+        if len(triangles) > target * 1.6:
+            raise SmoothError("A crowd model cannot go down to %d triangles; try a higher value." % target)
+        struct.pack_into("<%dH" % (3 * len(triangles)), ed.data, start, *[i for t in triangles for i in t])
+        ed.put(fields[sub + "indexCount"][0], "<I", 3 * len(triangles))
 
 
 _KEPT = {"Pitch A": (1, -1), "Pitch C": (-1, 1)}  # signs of x and z: two opposite corners
@@ -308,7 +308,8 @@ def _scene(bundle, ed, v):
             or len(small) != len(probes) - 1 or any("control" not in lights[n] for n in (*_KEPT, *_OFF)):
         raise SmoothError("This game version is not supported (match scene).")
     for name in (*_KEPT, *_OFF):
-        ed.check(lights[name]["control"]["m_maxLightIntensity"][0], "<f", 6000 if "Fill" in name else 5000, "floodlights")
+        power = 6000 if "Fill" in name else 5000
+        ed.check(lights[name]["control"]["m_maxLightIntensity"][0], "<f", power, "floodlights")
     if v.get("reflection_probes"):
         for m in small:  # a tiny box under the stadium: no pixel uses it any more
             for a in "xyz":
@@ -320,6 +321,7 @@ def _scene(bundle, ed, v):
     for name in _OFF:
         ed.put(lights[name]["control"]["m_maxLightIntensity"][0], "<f", 0.0)
         ed.put(lights[name]["light"]["m_Range"][0], "<f", 0.01)
+    power = v.get("floodlight_power", ORIGINALS["floodlight_power"])
     everything = lights["Pitch A (Fill)"]["light"]["m_CullingMask.m_Bits"][1]
     for name, (sx, sz) in _KEPT.items():
         light = lights[name]
@@ -339,7 +341,7 @@ def _scene(bundle, ed, v):
         ed.put(light["light"]["m_SpotAngle"][0], "<f", 2 * (angle + _MARGIN))
         ed.put(light["light"]["m_InnerSpotAngle"][0], "<f", 2 * (angle - _MARGIN))
         ed.put(light["light"]["m_CullingMask.m_Bits"][0], "<I", everything)
-        ed.put(light["control"]["m_maxLightIntensity"][0], "<f", v.get("floodlight_power", ORIGINALS["floodlight_power"]))
+        ed.put(light["control"]["m_maxLightIntensity"][0], "<f", power)
 
 
 _RENDERER = "UniversalRenderPipelineAsset_Standalone_Custom_Renderer"

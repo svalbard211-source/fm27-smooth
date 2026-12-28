@@ -36,6 +36,11 @@ def _text(b, o):
     return b[o:b.index(b"\0", o)].decode("utf8", "replace")
 
 
+def _name(strings, x):
+    """Names come from the file's own table, or from Unity's when the top bit is set."""
+    return _text(_COMMON, x & 0x7FFFFFFF) if x & 0x80000000 else _text(strings, x)
+
+
 class Object:
     def __init__(self, path_id, class_id, offset, size, nodes):
         self.path_id, self.class_id = path_id, class_id
@@ -71,13 +76,10 @@ class SerializedFile:
                 n, length = struct.unpack_from(en + "II", b, o)
                 o += 8
                 strings = b[o + 32 * n:o + 32 * n + length]
-
-                def name(x):
-                    return _text(_COMMON, x & 0x7FFFFFFF) if x & 0x80000000 else _text(strings, x)
                 nodes = []
                 for i in range(n):
                     _, level, _, t, nm, _, _, meta, _ = struct.unpack_from(en + "HBBIIiIIQ", b, o + 32 * i)
-                    nodes.append((level, name(t), name(nm), meta))
+                    nodes.append((level, _name(strings, t), _name(strings, nm), meta))
                 o += 32 * n + length
                 deps, = struct.unpack_from(en + "I", b, o)
                 o += 4 + 4 * deps

@@ -10,39 +10,41 @@ from tempfile import TemporaryDirectory
 
 from fm27smooth import SmoothError, store, tuning, tweaks
 from fm27smooth.bundle import Bundle
+from fm27smooth.game import CATALOG, Game
 
 SOURCE = os.environ.get("FM27_ORIGINALS")
-PATHS = (tweaks.CATALOG, tweaks.SETTINGS, tweaks.GRAPHICS, tweaks.SCENE, tweaks.CROWD, tweaks.PITCH,
-         tweaks.ASSETS, tweaks.MANAGERS)
+FILES = (CATALOG, *tweaks.files_for(tweaks.OPTIONS))
 
 
 @unittest.skipUnless(SOURCE, "FM27_ORIGINALS is not set")
-class Game(unittest.TestCase):
+class GameFiles(unittest.TestCase):
     def setUp(self):
-        self.tmp = TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.game, self.backup = Path(self.tmp.name, "game"), Path(self.tmp.name, "backup")
-        for p in PATHS:
-            (self.game / p).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(Path(SOURCE, p), self.game / p)
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.source, copy = Game(SOURCE), Path(folder.name, "game")
+        for name in FILES:
+            target = copy / self.source.path(name).relative_to(self.source.folder)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.source.path(name), target)
+        self.game, self.backup = Game(copy), Path(folder.name, "backup")
 
-    def read(self, path):
-        return (self.game / path).read_bytes()
+    def store(self):
+        return store.Store(self.game, self.backup)
 
     def round_trip(self, values):
-        store.Store(self.game, self.backup).install(values)
-        catalog = self.read(tweaks.CATALOG)
-        for p in PATHS:
-            if p.endswith(".bundle"):
-                raw = self.read(p)
-                self.assertEqual(catalog.count(struct.pack("<II", zlib.crc32(Bundle(raw).data), len(raw))), 1, p)
-        for p in tweaks.files_for(tweaks.parse(values)):
+        self.store().install(values)
+        self.assertEqual(self.store().status(), "installed")
+        for name in FILES:
+            if name.endswith(".bundle"):
+                raw = self.game.read(name)
+                entry = struct.pack("<II", zlib.crc32(Bundle(raw).data), len(raw))
+                self.assertEqual(self.game.read(CATALOG).count(entry), 1, name)
+        for name in tweaks.files_for(tweaks.parse(values)):
             with self.assertRaises(SmoothError):  # a modified file is never taken for an original
-                tweaks.apply(p, self.read(p), {})
-        self.assertEqual(store.Store(self.game, self.backup).status(), "installed")
-        store.Store(self.game, self.backup).uninstall()
-        for p in PATHS:
-            self.assertEqual(self.read(p), Path(SOURCE, p).read_bytes(), p)
+                tweaks.apply(name, self.game.read(name), {})
+        self.store().uninstall()
+        for name in FILES:
+            self.assertEqual(self.game.read(name), self.source.read(name), name)
 
     def test_quality(self):
         self.round_trip(tuning.PROFILES["quality"])

@@ -1,0 +1,70 @@
+name: Build
+on: workflow_call
+permissions:
+  contents: read
+env:
+  PYTHON_VERSION: "3.14.11"
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Get Python for Windows from python.org
+        run: Invoke-WebRequest "https://www.python.org/ftp/python/$env:PYTHON_VERSION/python-$env:PYTHON_VERSION-embed-amd64.zip" -OutFile embed.zip
+      - name: Build twice, and check that both builds are the same
+        run: |
+          python packaging/build.py embed.zip
+          Copy-Item dist/SHA256SUMS.txt first.txt
+          python packaging/build.py embed.zip
+          if (Compare-Object (Get-Content first.txt) (Get-Content dist/SHA256SUMS.txt)) { throw "builds differ" }
+      - name: Every Windows program inside must be signed by the Python Software Foundation or Microsoft
+        run: |
+          Expand-Archive dist/FM27-Smooth-Windows.zip check
+          $files = Get-ChildItem check -Recurse -Include *.exe,*.dll,*.pyd
+          if ($files.Count -lt 5) { throw "files missing" }
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            "$($s.Status)  $($f.Name)  $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "Python Software Foundation|Microsoft") { throw "unexpected: $($f.Name)" }
+          }
+      - name: Scan with Microsoft Defender
+        run: |
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate
+          & $mp -Scan -ScanType 3 -File "$pwd\check" -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { throw "Defender found something, or could not scan" }
+      - name: Open it as a user would
+        shell: cmd
+        run: |
+          echo 4| "check\FM27 Smooth\FM27 Smooth.bat"
+          call "check\FM27 Smooth\FM27 Smooth.bat" settings
+      - name: Without the game, it must stop with a clear message
+        shell: bash
+        run: |
+          "./check/FM27 Smooth/FM27 Smooth.bat" install 2> error.txt < /dev/null || true
+          cat error.txt
+          grep -q "Game not found" error.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downloads
+          path: dist/
+  mac:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: downloads
+      - run: |
+          shasum -a 256 -c SHA256SUMS.txt
+          unzip -q FM27-Smooth-Mac.zip
+          echo 4 | "./FM27 Smooth/FM27 Smooth.command"
+          "./FM27 Smooth/FM27 Smooth.command" install 2> error.txt || true
+          cat error.txt
+          grep -q "Game not found" error.txt

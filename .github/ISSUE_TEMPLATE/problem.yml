@@ -1,0 +1,11 @@
+name: Problem
+description: It stops, a match looks wrong, or an antivirus complains
+body:
+  - type: dropdown
+    attributes: {label: System, options: [Windows, Mac]}
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Copy the message shown by the program. Never attach a game file.
+    validations: {required: true}

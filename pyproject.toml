@@ -1,0 +1,17 @@
+[project]
+name = "fm27-smooth"
+description = "A smoother 3D match for Football Manager 27"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "fm27smooth.__version__" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM"]
+ignore = ["UP031"]

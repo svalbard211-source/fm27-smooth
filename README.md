@@ -1,53 +1,78 @@
-# FM27 Smooth
+<p align="center"><img src="docs/banner.jpg" alt="FM27 Smooth: smoother 3D matches on the PC you already have"></p>
 
-**A smoother 3D match for Football Manager 27, on the PC you already have.**
+<p align="center">
+  <a href="../../releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#is-it-safe">Is it safe?</a> ·
+  <a href="docs/DETAILS.md">How it works</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
 
-It lightens what FM27 draws during a match (floodlights, reflections, shadows, pitch, distant crowd), picks settings for your graphics card and screen, and can put everything back at any time.
+FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodlights, reflections, shadows, pitch, distant crowd. It picks settings for your graphics card and screen, and puts everything back whenever you want.
 
-## Measured
+## What it gives
 
-One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, same match replay each time. These are real frames, not generated ones.
+One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones.
 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
-| Game files with only the lighter crowd | 4K | 50% | 34-37 |
+| Before (only the crowd lightened) | 4K | 50% | 34-37 |
 | `quality` profile | 4K | 50% | 48-49 |
-| `fast` profile | 4K | 50% | 83-86 |
-| `fast` profile | 1440p | 75% | 94-97 |
+| `fast` profile | 4K | 50% | **83-86** |
+| `fast` profile | 1440p | 75% | **94-97** |
 
-Your numbers will differ. No other graphics card has been measured yet: [share yours](../../issues).
+Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet.
 
-**What you lose.** `quality`: shadows on the crowd, some spectators, grass blades in the distance. `fast`: also reflections, soft shadows and some contrast on the pitch. The match itself (results, tactics, save) is not touched.
+**What you lose.** With `quality`: shadows on the crowd, some spectators, grass blades in the distance. With `fast`: also reflections, soft shadows and some contrast on the pitch. Results, tactics and saves are not touched.
 
 ## Install
 
-1. Save and close Football Manager.
-2. Download **[FM27-Smooth.exe](../../releases/latest)** (under *Assets*) and open it. If Windows says "protected your PC", click **More info**, then **Run anyway**: the program is not signed.
-3. Type **1**, then Enter.
+Save and close Football Manager first.
+
+### Windows
+
+1. Download **FM27-Smooth-Windows.zip** from the [latest release](../../releases/latest).
+2. Right-click it > **Extract All**.
+3. Open **FM27 Smooth** in the extracted folder, type **1**, then Enter.
 4. In the game's preferences, set the graphics quality to **Custom** and the frame rate to **Automatic**.
 
-If it asks you to set Custom first, do step 4, close the game, and start again at step 2.
+### Mac (experimental)
 
-## Fit it to your PC
+Written for the Mac version, but **not tried on a real Mac with the game yet**. If the files are not the ones expected, it stops without changing anything.
 
-Play a match and look at the frame rate (Steam can show it). Open FM27 Smooth again, type **2** and give that number. It compares it with your screen's refresh rate, then moves one step: lighter if it is too slow, sharper if there is room. Repeat until it says there is nothing to change.
+1. Install [Python](https://www.python.org/downloads/) if your Mac does not have it.
+2. Download **FM27-Smooth-Mac.zip** from the [latest release](../../releases/latest) and open it.
+3. Open **FM27 Smooth**. If macOS blocks it: **System Settings > Privacy & Security > Open Anyway**.
+4. Type **1**, then Enter, and choose **Custom** and **Automatic** in the game as above.
+
+If it asks you to choose Custom first, do that, close the game, and start it again.
+
+## Fit it to your computer
+
+Play a match and look at the frame rate (Steam can show it). Open FM27 Smooth again, type **2** and give that number. It moves one step: lighter if the match is too slow for your screen, sharper if there is room. Repeat until it says there is nothing to change.
 
 ## Go back
 
-Close the game, open FM27 Smooth, type **3**. The original files return, checked byte for byte.
+Close the game, open FM27 Smooth, type **3**. The original files return, checked byte for byte. Steam can do it too: right-click the game > **Properties** > **Installed Files** > **Verify integrity of game files**.
 
-You can also use Steam: right-click the game > **Properties** > **Installed Files** > **Verify integrity of game files**.
+## Is it safe?
 
-## Before you start
+You don't have to take our word for it. Everything can be read and checked.
 
-- **This changes the game's files on your PC.** It is unofficial, and the game's license agreement may not allow it. Your choice, your risk.
-- **After a game update**, install again. If the update changed the files too much, the program stops without writing anything.
-- **Other mods** that replace the same files (stadium or crowd packs, for example) will not mix with it: the program refuses rather than overwrite them.
-- Windows and the Steam version only. Tested with the version of FM27 built on Unity 6000.3.18f1.
-- No game file is in this repository. The program only edits the copy you own. It sends nothing over the Internet.
+- **Nothing hidden.** The download holds readable Python scripts. On Windows it also holds Python itself, exactly as published and signed by the Python Software Foundation.
+- **No administrator rights, no Internet access, nothing left running.** It changes 8 game files at most and one game preference, and keeps the originals.
+- **It checks before it writes.** An unknown game version or a file changed by another mod stops it. If a write fails, the files already changed go back.
+- **Built in public.** GitHub builds each download from this code, checks the signatures and scans it with Microsoft Defender. `SHA256SUMS.txt` lets you check your copy.
+- **You may still see a warning.** Windows and macOS warn about scripts downloaded from the Internet that carry no paid signature. If your antivirus names a threat, don't bypass it: [tell us](../../issues/new/choose).
 
-Want to change one setting, or see how it works? [Details](docs/DETAILS.md).
+The code was written with the help of an AI (Claude), then tested on copies of the real game files. [How it is tested](docs/DETAILS.md#tests).
+
+## Good to know
+
+- **It is unofficial and changes the game's files on your computer.** The game's license agreement may not allow it. Your choice, your risk.
+- **After a game update**, install again.
+- **Other mods** that replace the same files (stadium or crowd packs, for example) don't mix with it.
+- Made for the Steam version, built on Unity 6000.3.18f1. The Epic Games version should be found too, but has not been tried.
+- No game file is in this repository, and none may be added.
 
 MIT license. Not affiliated with Sports Interactive or SEGA.
-
-[Version française](README.fr.md)

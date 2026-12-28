@@ -3,20 +3,19 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: windows-latest
+  code:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python: ["3.9", "3.14"]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
       - run: python -m unittest -v
-      - run: python -m fm27smooth settings
-      - run: pip install pyinstaller==6.*
-      - run: pyinstaller --onefile --console --name FM27-Smooth --add-data "fm27smooth/profiles.json;fm27smooth" run.py
-      - run: dist\FM27-Smooth.exe settings
-      - shell: bash
-        run: printf '4\n' | dist/FM27-Smooth.exe
-      - name: Without the game, it must stop with a clear message
-        shell: bash
-        run: "! dist/FM27-Smooth.exe install 2> error.txt && cat error.txt && grep -q 'Game not found' error.txt"
+      - run: pip install ruff && ruff check .
+  downloads:
+    uses: ./.github/workflows/build.yml

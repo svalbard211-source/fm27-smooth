@@ -1,0 +1,98 @@
+"""Windows: registry, graphics card and screen."""
+import ctypes
+import os
+import struct
+import subprocess
+import winreg
+from pathlib import Path
+
+from .. import SmoothError
+
+PREFERENCES = r"Software\Sports Interactive\Football Manager 27"
+SCALE = "CustomTier.RenderScale"
+_DISPLAY_ADAPTERS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+_REG_DWORD = 4
+
+
+def app_data():
+    return Path(os.environ["LOCALAPPDATA"])
+
+
+def steam_roots():
+    for hive, key, name in ((winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
+                            (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath")):
+        try:
+            with winreg.OpenKey(hive, key) as k:
+                yield Path(winreg.QueryValueEx(k, name)[0])
+        except OSError:
+            continue
+
+
+def epic_manifests():
+    return Path(os.environ["PROGRAMDATA"], "Epic", "EpicGamesLauncher", "Data", "Manifests")
+
+
+def game_running():
+    r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq fm.exe"], capture_output=True, check=True)
+    return b"fm.exe" in r.stdout.lower()
+
+
+def graphics_card():
+    cards = {}
+    for i in range(32):
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, "%s\\%04d" % (_DISPLAY_ADAPTERS, i)) as k:
+                cards[winreg.QueryValueEx(k, "DriverDesc")[0]] = _memory(k)
+        except OSError:
+            continue
+    if not cards:
+        raise SmoothError("No graphics card found. Choose a profile yourself: install --profile fast")
+    return max(cards.items(), key=lambda card: card[1])
+
+
+def _memory(key):
+    for name in ("HardwareInformation.qwMemorySize", "HardwareInformation.MemorySize"):
+        try:
+            size = winreg.QueryValueEx(key, name)[0]
+        except OSError:
+            continue
+        return (int.from_bytes(size, "little") if isinstance(size, bytes) else size) / 2 ** 30
+    return 0
+
+
+def screen():
+    mode = ctypes.create_string_buffer(220)  # DEVMODEW, whose size is stored at offset 68
+    struct.pack_into("<H", mode, 68, len(mode))
+    if not ctypes.windll.user32.EnumDisplaySettingsW(None, -1, mode):
+        raise SmoothError("The screen could not be read.")
+    width, height = struct.unpack_from("<II", mode, 172)
+    return width, height, struct.unpack_from("<I", mode, 184)[0]
+
+
+def preference_name(name):
+    """Unity stores a preference under its name followed by a hash of that name."""
+    h = 5381
+    for c in name.encode():
+        h = (h * 33 ^ c) & 0xFFFFFFFF
+    return "%s_h%d" % (name, h)
+
+
+def render_scale(game=None, new=None):
+    # Unity writes this number as 8 bytes under the 4-byte DWORD type. The winreg module
+    # refuses that, so the two calls below go straight to Windows.
+    api, name = ctypes.windll.advapi32, preference_name(SCALE)
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, PREFERENCES, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE)
+    except FileNotFoundError as e:
+        raise SmoothError("Start the game once, then try again.") from e
+    with key:
+        handle = ctypes.c_void_p(int(key))
+        data, size, kind = ctypes.create_string_buffer(16), ctypes.c_ulong(16), ctypes.c_ulong()
+        error = api.RegQueryValueExW(handle, name, None, ctypes.byref(kind), data, ctypes.byref(size))
+        if error or kind.value != _REG_DWORD or size.value != 8:
+            raise SmoothError("In the game, set the graphics quality to Custom once, then try again.")
+        if new is None:
+            return struct.unpack("<d", data.raw[:8])[0]
+        if api.RegSetValueExW(handle, name, 0, _REG_DWORD, struct.pack("<d", new), 8):
+            raise SmoothError("The 3D scale could not be saved.")
+        return new

@@ -99,7 +99,7 @@ def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=
         tex = max(min(sum((p - r) ** 2 for p, r in zip(uv(i), uv(j))) for j in members[v]) for i in members[u])
         return max(e, 0) + d2 * d2 * .05 + d2 * d2 * bone_weight * bone + d2 * uv_weight * min(tex, .25)
 
-    age = {g: 0 for g in members}
+    age = dict.fromkeys(members, 0)
     heap = []
 
     def push(u, v):
