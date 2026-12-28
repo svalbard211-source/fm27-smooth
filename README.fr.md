@@ -12,18 +12,18 @@ FM27 Smooth allège ce que Football Manager 27 dessine pendant un match 3D : pro
 
 ## Ce que ça donne
 
-Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, toujours la même rediffusion. Ce sont de vraies images, pas des images générées.
+Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, toujours la même rediffusion. Ce sont de vraies images, pas des images générées. Elles ont été mesurées avec un quart des spectateurs en moins ; les profils gardent maintenant le **public complet**, donc attends-toi à un peu moins en attendant de nouvelles mesures.
 
 | Réglage | Sortie | Calcul 3D | Images par seconde |
 | --- | --- | --- | --- |
 | Avant (seulement le public allégé) | 4K | 50 % | 34-37 |
 | Profil `quality` | 4K | 50 % | 48-49 |
-| Profil `fast` | 4K | 50 % | **83-86** |
+| Profil `fast` | 4K | 50 % | **81-87** |
 | Profil `fast` | 1440p | 75 % | **94-97** |
 
 Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun autre ordinateur n'a encore été mesuré.
 
-**Ce que tu perds.** Avec `quality` : les ombres sur le public, une partie des spectateurs, les brins d'herbe au loin. Avec `fast` : aussi les reflets, les ombres douces et un peu de contraste sur la pelouse. Résultats, tactique et sauvegardes ne sont pas touchés.
+**Ce que tu perds.** Avec `quality` : les ombres sur le public, les brins d'herbe au loin. Avec `fast` : aussi les reflets, les ombres sous les joueurs et un peu de contraste sur la pelouse. Résultats, tactique et sauvegardes ne sont pas touchés.
 
 ## Installer
 

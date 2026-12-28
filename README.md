@@ -12,18 +12,18 @@ FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodligh
 
 ## What it gives
 
-One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones.
+One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, the same match replay each time. These are real frames, not generated ones. They were measured with a quarter of the spectators removed; the profiles now keep the **full crowd**, so expect a little less until it is measured again.
 
 | Setting | Output | 3D scale | Frames per second |
 | --- | --- | --- | --- |
 | Before (only the crowd lightened) | 4K | 50% | 34-37 |
 | `quality` profile | 4K | 50% | 48-49 |
-| `fast` profile | 4K | 50% | **83-86** |
+| `fast` profile | 4K | 50% | **81-87** |
 | `fast` profile | 1440p | 75% | **94-97** |
 
 Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet.
 
-**What you lose.** With `quality`: shadows on the crowd, some spectators, grass blades in the distance. With `fast`: also reflections, soft shadows and some contrast on the pitch. Results, tactics and saves are not touched.
+**What you lose.** With `quality`: shadows on the crowd, grass blades in the distance. With `fast`: also reflections, the shadows under the players and some contrast on the pitch. Results, tactics and saves are not touched.
 
 ## Install
 

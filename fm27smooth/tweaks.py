@@ -40,7 +40,7 @@ OPTIONS = {
     # crowd
     "crowd_fidelity": Option(SETTINGS, 1, 0, 1, "1: PC crowd, 0: the lighter crowd the game keeps for the Switch"),
     "crowd_shadows": Option(SETTINGS, 1, 0, 1, "shadows received by the crowd"),
-    "crowd_attendance": Option(SETTINGS, 1.0, 0.1, 1.0, "share of the spectators that are drawn"),
+    "crowd_attendance": Option(SETTINGS, 1.0, 0.1, 1.0, "1.0: full crowd, 0.75: a quarter of the spectators are not drawn"),
     "crowd_lod_bias": Option(CROWD, 1.5, 0.2, 1.5, "lower: spectators switch to simpler models sooner"),
     "crowd_far_triangles": Option(CROWD, 0, 0, 340, "triangles of a distant spectator (0: original, about 340)"),
     "crowd_mid_triangles": Option(CROWD, 0, 0, 2000, "triangles of a mid-distance spectator (0: original)"),
