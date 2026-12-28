@@ -52,6 +52,9 @@ class GameFiles(unittest.TestCase):
     def test_fast(self):
         self.round_trip(tuning.PROFILES["fast"])
 
+    def test_settings_outside_the_profiles(self):
+        self.round_trip({"ground_last": 1, "edge_smoothing": 0, "interface_copy": 0, "match_shadow_cascades": 1})
+
 
 if __name__ == "__main__":
     unittest.main()

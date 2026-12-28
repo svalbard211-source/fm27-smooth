@@ -15,6 +15,7 @@ GRAPHICS = "graphics_assets_all.bundle"
 SCENE = "scenes_scenes_matchplayback.bundle"
 CROWD = "match-crowd_assets_assets_data_match_crowd_fm27_runtime.bundle"
 PITCH = "art-stadiums-pitch_assets_all.bundle"
+GROUND = "art-environments-tiles_assets_stadiums.bundle"
 ASSETS = "globalgamemanagers.assets"
 MANAGERS = "globalgamemanagers"
 
@@ -47,17 +48,21 @@ OPTIONS = {
     # pitch
     "grass_distance": Option(PITCH, 50.0, 0.0, 50.0, "distance of the 3D grass, in metres"),
     "simple_pitch": Option(ASSETS, 0, 0, 1, "1: the simple pitch of the game's Balanced quality"),
+    "ground_last": Option(GROUND, 0, 0, 1, "1: draws the ground around the stadium last, only where it can be seen"),
     # floodlights and match camera
     "floodlights": Option(SCENE, 8, 2, 8, "8: original, 2: two stronger lights that cover the same pitch"),
     "floodlight_power": Option(SCENE, 59600.0, 10000.0, 200000.0, "power of each light when there are two"),
     "reflection_probes": Option(SCENE, 0, 0, 1, "0: all of them, 1: only the main one"),
+    "edge_smoothing": Option(SCENE, 2, 0, 2, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: SMAA"),
     # render profile
+    "interface_copy": Option(SETTINGS, 1, 0, 1, "1: draws the interface in a separate image first, 0: directly"),
     "lights_per_object": Option(GRAPHICS, 8, 1, 8, "lights computed per object"),
     "hdr_precision": Option(GRAPHICS, 1, 0, 1, "1: 64-bit colour buffer, 0: 32-bit"),
     "opaque_copy": Option(GRAPHICS, 1, 0, 1, "extra copy of the image, for effects seen through glass"),
     "upscaling_filter": Option(GRAPHICS, 0, 0, 4, "0: automatic, 1: bilinear, 2: nearest, 3: FSR, 4: STP"),
     "shadow_distance": Option(GRAPHICS, 80.0, 0.0, 80.0, "distance of shadows, in metres"),
     "shadow_cascades": Option(GRAPHICS, 4, 1, 4, "levels of shadow detail"),
+    "match_shadow_cascades": Option(GRAPHICS, 4, 1, 4, "the same, for the profile used while a match plays"),
     # image effects
     "fx_reflections": Option(ASSETS, 1, 0, 1, "screen-space reflections"),
     "fx_light_map": Option(ASSETS, 1, 0, 1, "extra light map used by indirect light"),
@@ -151,7 +156,8 @@ def apply(file, raw, values):
         return bytes(editor.data)
     bundle = Bundle(raw)
     editor = Editor(bundle.data)
-    {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch}[file](
+    {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch,
+     GROUND: _ground}[file](
         bundle, editor, values)
     data = bytes(editor.data)
     return raw if data == bundle.data else bundle.rebuild(data)
@@ -164,31 +170,33 @@ def _settings(bundle, ed, v):
     a = d.find(b"DefaultConfigurationProvider")
     z = d.find(b"Backtrace Configuration", a)
     if a < 0 or z < 0:
-        raise SmoothError("This game version is not supported (crowd settings not found).")
+        raise SmoothError("This game version is not supported (settings not found).")
     for key, field, fmt in (("crowd_fidelity", b"AllowHighFidelityCrowd", "<i"),
                             ("crowd_shadows", b"AllowCrowdReceiveShadows", "<i"),
-                            ("crowd_attendance", b"CrowdAttendanceScalar", "<f")):
+                            ("crowd_attendance", b"CrowdAttendanceScalar", "<f"),
+                            ("interface_copy", b"AllowUIColorspaceConversion", "<i")):
         entry = struct.pack("<I", len(field)) + field
         if d.count(entry, a, z) != 1:
-            raise SmoothError("This game version is not supported (crowd settings not found).")
+            raise SmoothError("This game version is not supported (settings not found).")
         at = (d.index(entry, a, z) + len(entry) + 3) & ~3
         ed.swap(at, fmt, ORIGINALS[key], v.get(key, ORIGINALS[key]), key)
 
 
 def _graphics(bundle, ed, v):
-    def profiles():
-        for f in _serialized(bundle):
-            for obj in f.objects:
-                fields = f.read(obj)
-                if fields.get("m_Name", (0, ""))[1].strip() == "URPOverrideQualitySettings_Standalone_Custom_Default":
-                    yield fields
-    fields = _one(profiles(), "render profile")
-    for key, field, fmt in (("lights_per_object", "m_additionalLightsPerObjectLimit", "<i"),
-                            ("hdr_precision", "m_hdrColorBufferPrecision", "<i"),
-                            ("opaque_copy", "m_requireOpaqueTexture", "<B"),
-                            ("upscaling_filter", "m_upscalingFilter", "<i"),
-                            ("shadow_distance", "m_shadowDistance", "<f"),
-                            ("shadow_cascades", "m_shadowCascadeCount", "<i")):
+    profiles = {}
+    for f in _serialized(bundle):
+        for obj in f.objects:
+            fields = f.read(obj)
+            profiles[fields.get("m_Name", (0, ""))[1].strip()] = fields
+    for key, profile, field, fmt in (
+            ("lights_per_object", "Standalone_Custom_Default", "m_additionalLightsPerObjectLimit", "<i"),
+            ("hdr_precision", "Standalone_Custom_Default", "m_hdrColorBufferPrecision", "<i"),
+            ("opaque_copy", "Standalone_Custom_Default", "m_requireOpaqueTexture", "<B"),
+            ("upscaling_filter", "Standalone_Custom_Default", "m_upscalingFilter", "<i"),
+            ("shadow_distance", "Standalone_Custom_Default", "m_shadowDistance", "<f"),
+            ("shadow_cascades", "Standalone_Custom_Default", "m_shadowCascadeCount", "<i"),
+            ("match_shadow_cascades", "MatchPlayback", "m_shadowCascadeCount", "<i")):
+        fields = profiles.get("URPOverrideQualitySettings_" + profile, {})
         if field not in fields:
             raise SmoothError("This game version is not supported (%s not found)." % field)
         ed.swap(fields[field][0], fmt, ORIGINALS[key], v.get(key, ORIGINALS[key]), key)
@@ -210,6 +218,18 @@ def _script_value(bundle, field, name=None):
 def _pitch(bundle, ed, v):
     ed.swap(_script_value(bundle, "m_maxGrassDistance"), "<f", ORIGINALS["grass_distance"],
             v.get("grass_distance", ORIGINALS["grass_distance"]), "grass_distance")
+
+
+def _ground(bundle, ed, v):
+    """Drawn after the pitch and the stands (2000), the hidden part of the ground costs nothing."""
+    def queues():
+        for f in _serialized(bundle):
+            for obj in f.objects:
+                if obj.class_id == 21:
+                    fields = f.read(obj, 1)
+                    if fields["m_Name"][1] == "GrassWild_01_M":
+                        yield fields["m_CustomRenderQueue"][0]
+    ed.swap(_one(queues(), "ground"), "<i", -1, 2100 if v.get("ground_last") else -1, "ground_last")
 
 
 def _crowd(bundle, ed, v):
@@ -262,6 +282,17 @@ def _simplify_model(ed, fields, read, plan):
         ed.put(fields[sub + "indexCount"][0], "<I", 3 * len(triangles))
 
 
+_CAMERA_CONTROL = 4727068842518486734  # script that sets SMAA again at every match
+
+
+def _edge_smoothing(ed, scripts, v):
+    camera = _one((m for m in scripts if "m_Antialiasing" in m), "match camera")
+    control = _one((m for m in scripts if m["m_Script.m_PathID"][1] == _CAMERA_CONTROL), "match camera")
+    wanted = v.get("edge_smoothing", 2)
+    ed.swap(camera["m_Antialiasing"][0], "<i", 2, wanted, "edge_smoothing")
+    ed.swap(control["m_Enabled"][0], "<B", 1, 1 if wanted == 2 else 0, "edge_smoothing")
+
+
 _KEPT = {"Pitch A": (1, -1), "Pitch C": (-1, 1)}  # signs of x and z: two opposite corners
 _OFF = ("Pitch B", "Pitch D", "Pitch A (Fill)", "Pitch B (Fill)", "Pitch C (Fill)", "Pitch D (Fill)")
 _LIGHT_AT, _HALF_PITCH, _MARGIN = (80.0, 100.0, 90.0), (38.0, 56.0), 5.0
@@ -282,6 +313,7 @@ def _scene(bundle, ed, v):
 
     def owner(fields):
         return fields["m_GameObject.m_PathID"][1]
+    _edge_smoothing(ed, [m for class_id, m in objects.values() if class_id == 114], v)
     lights, probes = {}, []
     for class_id, m in objects.values():
         if class_id == 215:
