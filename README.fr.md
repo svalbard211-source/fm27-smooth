@@ -14,17 +14,24 @@ FM27 Smooth allège ce que Football Manager 27 dessine pendant un match 3D : pro
 
 Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur), Ryzen 7 8845HS, écran 160 Hz, toujours la même rediffusion de nuit. Ce sont de vraies images, pas des images générées, avec tout le public.
 
-| Réglage | Sortie | Calcul 3D | Images par seconde |
+| Taille d'image | Réglage | Calcul 3D | Images par seconde |
 | --- | --- | --- | --- |
-| Jeu d'origine, qualité High | 4K | 100 % | 10 |
-| Avant (seulement le public allégé) | 4K | 50 % | 34-37 |
-| FM27 Smooth activé, réglé tout seul | 4K | 50 % | **156-159** |
-| Pareil, profil `balanced` | 4K | 100 % | 63 |
-| Pareil, profil `quality` | 4K | 50 % | 60 |
+| 4K | Jeu d'origine, qualité High | 100 % | 10 |
+| 4K | **FM27 Smooth activé**, réglé tout seul (`fast`) | 50 % | **158-160** |
+| 1080p | Jeu d'origine, qualité Custom déjà baissée | 100 % | 58 |
+| 1080p | **FM27 Smooth activé**, réglé tout seul (`fast`) | 100 % | **164** |
+| 1080p | Pareil, profil `balanced` | 100 % | 150 |
+| 1080p | Pareil, profil `quality` | 100 % | 66 |
 
-Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun autre ordinateur n'a encore été mesuré, ni aucun match de jour.
+Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun autre ordinateur n'a encore été mesuré, ni aucun match de jour, autre stade ou match en direct.
 
-**Ce que tu perds.** Une carte graphique rapide perd peu : les ombres sur le public et les brins d'herbe au loin (profil `quality`). Une carte plus lente perd aussi les reflets et les ombres des projecteurs dans les tribunes, mais les joueurs gardent la leur (`balanced`). Le profil le plus léger, `fast`, simplifie aussi le halo autour des lumières et perd un peu de netteté sur les contours. Résultats, tactique et sauvegardes ne sont pas touchés.
+**Ce que tu perds.** FM27 Smooth échange de la finesse et des ombres contre de la vitesse. Ça dépend de ta carte graphique :
+
+- `quality`, pour les cartes rapides : les ombres sur le public, et les brins d'herbe au loin.
+- `balanced` : aussi les reflets et les ombres dans les tribunes, qui paraissent plus claires et plus plates. Les joueurs gardent leur ombre.
+- `fast` : aussi un halo plus grossier autour des lumières et des contours moins lisses, ça se voit sur les escaliers. En 4K à 50 %, les tribunes et les textes des panneaux sont nettement moins fins.
+
+Les résultats, la tactique et les sauvegardes ne sont pas touchés.
 
 ## Installer
 

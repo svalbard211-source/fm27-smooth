@@ -24,10 +24,8 @@ SHADERS = tuple("shaders_assets_%s.bundle" % name for name in (
     "crowdseatsdirectinstanced", "crowdseatsindirectinstanced"))
 LAST_SHADER = "shaders_assets_finalpost.bundle"
 GROUND = "art-environments-tiles_assets_stadiums.bundle"
-INTERFACE = "ui-visualtreeassets_assets_globalvisualtreeassetpreload.bundle"
 ASSETS = "globalgamemanagers.assets"
 MANAGERS = "globalgamemanagers"
-OPTIONAL = (INTERFACE,)  # left alone, without stopping the rest, when another mod changed it
 
 
 class Option:
@@ -86,8 +84,6 @@ OPTIONS = {
     "fx_soft_shadows": Option(ASSETS, 1, 0, 1, "extra soft shadows"),
     "fx_finish": Option(ASSETS, 1, 0, 1, "final sharpening and colour pass"),
     "fx_debug": Option(ASSETS, 1, 0, 1, "a check of surface roughness left in the game"),
-    # interface
-    "note": Option(INTERFACE, 0, 0, 1, "1: the game's graphics preferences say that FM27 Smooth is on"),
     # engine
     "light_shaders": Option(SHADERS, 0, 0, 1, "1: shaders without the costly parts seen least (Windows only)"),
     "smooth_nearest": Option(LAST_SHADER, 0, 0, 1, "1: smooths the image of upscaling filter 2 (Windows only)"),
@@ -248,26 +244,6 @@ def _shader(file, bundle, light):
     content = bundle.data[obj.offset:obj.offset + obj.size]
     new = shaders.lighten(content, f.read(obj, 20), obj.offset, shaders.changes_for(file))  # refuses unknown shaders
     return bundle.rebuild_resized(f.replace(obj, new)) if light else bundle.raw
-
-
-_NOTE_BEFORE = b"Your PC's Graphics Capability"
-_NOTE = b"FM27 Smooth on - PC Capability"
-_AS_WRITTEN, _TRANSLATED = 0, 2  # how the game fills a text: as it is in the file, or from its translations
-
-
-def _interface(bundle, ed, v):
-    """A title in the graphics preferences. Both sentences take the same room in the file."""
-    def stored(text):
-        return struct.pack("<I", len(text)) + text + bytes(-len(text) % 4)
-
-    before, after = stored(_NOTE_BEFORE), stored(_NOTE)
-    if bundle.data.count(before) != 1:
-        raise NotOriginal("interface")
-    at = bundle.data.index(before)
-    ed.check(at + len(before), "<i", _TRANSLATED, "interface")
-    if v.get("note"):
-        ed.data[at:at + len(before)] = after
-        ed.put(at + len(before), "<i", _AS_WRITTEN)
 
 
 # Original and lighter values: a quarter of the size, Unity's light filter, fewer steps.
@@ -577,5 +553,4 @@ def _managers(ed, v):
 
 
 _EDITS = {SETTINGS: _settings, GRAPHICS: _graphics, SCENE: _scene, CROWD: _crowd, PITCH: _pitch, GROUND: _ground,
-          WEATHER: _weather, STAFF: _staff, STAFF_ITEMS: _staff_items, **dict.fromkeys(PLAYERS, _players),
-          INTERFACE: _interface}
+          WEATHER: _weather, STAFF: _staff, STAFF_ITEMS: _staff_items, **dict.fromkeys(PLAYERS, _players)}

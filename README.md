@@ -14,17 +14,24 @@ FM27 Smooth lightens what Football Manager 27 draws during a 3D match: floodligh
 
 One PC so far: Radeon 780M (graphics built into the processor), Ryzen 7 8845HS, 160 Hz screen, the same night match replay each time. These are real frames, not generated ones, with a full crowd.
 
-| Setting | Output | 3D scale | Frames per second |
+| Image size | Setting | 3D scale | Frames per second |
 | --- | --- | --- | --- |
-| Original game, High quality | 4K | 100% | 10 |
-| Before (only the crowd lightened) | 4K | 50% | 34-37 |
-| FM27 Smooth on, chosen by itself | 4K | 50% | **156-159** |
-| Same, `balanced` profile | 4K | 100% | 63 |
-| Same, `quality` profile | 4K | 50% | 60 |
+| 4K | Original game, High quality | 100% | 10 |
+| 4K | **FM27 Smooth on**, chosen by itself (`fast`) | 50% | **158-160** |
+| 1080p | Original game, Custom quality already lowered | 100% | 58 |
+| 1080p | **FM27 Smooth on**, chosen by itself (`fast`) | 100% | **164** |
+| 1080p | Same, `balanced` profile | 100% | 150 |
+| 1080p | Same, `quality` profile | 100% | 66 |
 
-Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet, nor a day match.
+Your numbers will differ. [Share them](../../issues/new/choose): no other computer has been measured yet, nor a day match, another stadium or a live match.
 
-**What you lose.** A fast graphics card loses little: shadows on the crowd and grass blades in the distance (`quality` profile). A slower one also loses reflections and the shadows that floodlights cast in the stands, while players keep theirs (`balanced`). The lightest profile, `fast`, also draws a coarser glow around lights and loses some sharpness on edges. Results, tactics and saves are not touched.
+**What you lose.** FM27 Smooth trades fine detail and shadows for speed. How much depends on your graphics card:
+
+- `quality`, for fast cards: shadows on the crowd, and grass blades in the distance.
+- `balanced`: also reflections and the shadows in the stands, which look brighter and flatter. Players keep their shadow.
+- `fast`: also a softer glow around lights and rougher edges, easy to see on stairs. In 4K at 50%, the stands and the text on the boards are clearly less sharp.
+
+Results, tactics and saves are not touched.
 
 ## Install
 

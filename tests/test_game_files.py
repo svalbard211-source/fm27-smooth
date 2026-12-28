@@ -53,15 +53,7 @@ class GameFiles(unittest.TestCase):
         self.round_trip(tuning.PROFILES["balanced"])
 
     def test_fast(self):
-        self.round_trip({**tuning.PROFILES["fast"], "note": 1})
-
-    def test_interface_of_another_mod(self):
-        path = self.game.path(tweaks.INTERFACE)
-        path.write_bytes(b"another mod")
-        self.store().install({"note": 1, "crowd_shadows": 0})
-        self.assertEqual(self.store().status(), "installed")
-        self.store().uninstall()
-        self.assertEqual(path.read_bytes(), b"another mod")
+        self.round_trip(tuning.PROFILES["fast"])
 
     def test_fast_on_mac(self):
         self.round_trip(tuning.settings("fast", mac=True))
