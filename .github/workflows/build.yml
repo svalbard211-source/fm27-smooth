@@ -47,9 +47,9 @@ jobs:
         shell: bash
         run: |
           for name in "Turn on" "Turn off"; do
-            "./check/FM27 Smooth/$name.bat" 2> error.txt < /dev/null || true
-            cat error.txt
-            grep -q "Game not found" error.txt
+            "./check/FM27 Smooth/$name.bat" > output.txt 2>&1 < /dev/null || true
+            cat output.txt
+            grep -q "Game not found" output.txt
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -66,7 +66,7 @@ jobs:
           shasum -a 256 -c SHA256SUMS.txt
           unzip -q FM27-Smooth-Mac.zip
           for name in "Turn on" "Turn off"; do
-            "./FM27 Smooth/$name.command" 2> error.txt < /dev/null || true
-            cat error.txt
-            grep -q "Game not found" error.txt
+            "./FM27 Smooth/$name.command" > output.txt 2>&1 < /dev/null || true
+            cat output.txt
+            grep -q "Game not found" output.txt
           done
