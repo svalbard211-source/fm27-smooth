@@ -1,5 +1,5 @@
 """FM27 Smooth: a smoother 3D match for Football Manager 27."""
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 
 class SmoothError(Exception):

@@ -16,8 +16,9 @@ Un seul PC pour l'instant : Radeon 780M (puce graphique intégrée au processeur
 
 | Réglage | Sortie | Calcul 3D | Images par seconde |
 | --- | --- | --- | --- |
+| Jeu d'origine, qualité High | 4K | 100 % | 10 |
 | Avant (seulement le public allégé) | 4K | 50 % | 34-37 |
-| FM27 Smooth activé, réglé tout seul | 4K | 50 % | **environ 150** |
+| FM27 Smooth activé, réglé tout seul | 4K | 50 % | **156-159** |
 | Pareil, profil `balanced` | 4K | 100 % | 63 |
 | Pareil, profil `quality` | 4K | 50 % | 60 |
 
@@ -27,7 +28,7 @@ Tes chiffres seront différents. [Donne-les](../../issues/new/choose) : aucun au
 
 ## Installer
 
-D'abord, mets l'anti-aliasing sur **Disabled** dans les préférences graphiques du jeu. Puis sauvegarde et ferme Football Manager.
+Sauvegarde et ferme d'abord Football Manager. Il n'y a rien à régler dans le jeu.
 
 ### Windows
 
@@ -51,7 +52,7 @@ Le gain devrait être plus petit que sur Windows : la pelouse et le public allé
 
 - **Plus net ou plus rapide ?** Bouge **Render Scale** dans les préférences du jeu. C'est le seul réglage utile.
 - **Le désactiver :** ferme le jeu et ouvre **Turn off** (désactiver). Les fichiers d'origine reviennent, contrôlés octet par octet.
-- **Relance le jeu après avoir changé une préférence graphique.** Sinon, les matchs restent plus lents (142 images par seconde sont tombées à 119 dans notre essai).
+- **Envie de retrouver une bonne partie de l'image d'origine un moment ?** Choisis la qualité **High** dans le jeu, puis **Custom** pour revenir à la fluidité. Sans relancer.
 - **Vérifie que Windows utilise toute la vitesse de ton écran :** Paramètres > Système > Affichage > Affichage avancé. FM27 Smooth te prévient si ce n'est pas le cas.
 - **Si l'image paraît coupée en deux quand la caméra bouge**, mets les images par seconde sur **Automatic** dans le jeu. La coupure disparaît, et les matchs sont un peu plus lents.
 
@@ -62,7 +63,7 @@ Steam peut aussi remettre les fichiers d'origine : clic droit sur le jeu > **Pro
 Tu n'as pas à nous croire sur parole : tout peut être lu et contrôlé.
 
 - **Rien de caché.** Le téléchargement contient des scripts Python lisibles. Sur Windows, il contient aussi Python lui-même, tel que publié et signé par la Python Software Foundation.
-- **Pas de droits administrateur, pas d'accès à Internet, rien qui reste ouvert.** Il modifie des fichiers du jeu (21 au plus) et trois préférences graphiques du jeu (qualité, échelle 3D et images par seconde), et garde les originaux.
+- **Pas de droits administrateur, pas d'accès à Internet, rien qui reste ouvert.** Il modifie des fichiers du jeu (21 au plus) et quatre préférences graphiques du jeu (qualité, anti-aliasing, échelle 3D et images par seconde), et garde les originaux.
 - **Il contrôle avant d'écrire.** Une version du jeu inconnue ou un fichier changé par un autre mod l'arrête. Si une écriture échoue, les fichiers déjà changés sont remis.
 - **Fabriqué en public.** GitHub fabrique chaque téléchargement à partir de ce code, contrôle les signatures et l'analyse avec Microsoft Defender. `SHA256SUMS.txt` permet de contrôler ta copie.
 - **Un avertissement reste possible.** Windows et macOS préviennent quand un script vient d'Internet sans signature payante. Si ton antivirus nomme une menace, ne passe pas outre : [dis-le](../../issues/new/choose).

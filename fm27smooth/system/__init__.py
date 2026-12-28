@@ -16,7 +16,8 @@ import sys
 
 SCALE = "CustomTier.RenderScale"  # 1.0 is full size
 FRAME_RATE = "CustomTier.FrameRate"
-CUSTOM = {"CurrentQualityTierSave": -1, "UnityGraphicsQuality": 4}  # what the game stores for the Custom quality
+# The Custom quality, with anti-aliasing (MSAA) disabled, as the game stores them.
+CUSTOM = {"CurrentQualityTierSave": -1, "UnityGraphicsQuality": 4, "CustomTier.MSAAQuality": 1}
 
 if sys.platform == "win32":
     from .windows import (

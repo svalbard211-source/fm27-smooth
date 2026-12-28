@@ -89,8 +89,8 @@ def turn_on(args):
         chosen = tuning.choose(rate, tuning.speed_of(card, memory), width, height)
         profile, scale = profile or chosen[0], scale or chosen[1]
     _apply(store, profile, scale, extra)
-    say("Sharper or faster: in the game, Preferences, Render Scale. Restart the game after a change.",
-        "Plus net ou plus rapide : dans le jeu, Preferences, Render Scale. Relance le jeu après un changement.")
+    say("Sharper or faster: in the game, Preferences, Render Scale.",
+        "Plus net ou plus rapide : dans le jeu, Preferences, Render Scale.")
 
 
 def turn_off(args):

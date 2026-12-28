@@ -12,7 +12,7 @@ ORDER = ("quality", "balanced", "fast")  # best image first
 
 # Milliseconds per image on the test PC (Radeon 780M): a fixed part, then a part for each million pixels.
 # From matches measured at two 3D scales for `quality` and `balanced`, at 50% for `fast`.
-_COST = {"quality": (9.8, 3.3), "balanced": (4.5, 1.36), "fast": (4.05, 1.2)}
+_COST = {"quality": (9.8, 3.3), "balanced": (4.5, 1.36), "fast": (3.85, 1.2)}
 _CLOSE_ENOUGH = 0.95  # 152 frames per second count as 160: sharpness matters more than the last few
 _SHARP, _BLURRY = 3.6, 0.9  # million pixels: 1440p, and the least that still looks right
 MIN_SCALE = 0.4

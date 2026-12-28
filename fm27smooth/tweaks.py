@@ -70,6 +70,7 @@ OPTIONS = {
                              "with 2 floodlights, only players, goals and ball cast their shadow, this dark"),
     "edge_smoothing": Option(SCENE, 3, 0, 3, "smooth edges of the 3D image. 0: none, 1: FXAA, 2: light SMAA, 3: SMAA"),
     # render profile
+    "interface_copy": Option(SETTINGS, 1, 0, 1, "1: draws the interface in a separate image first, 0: directly"),
     "lights_per_object": Option((GRAPHICS, ASSETS), 8, 1, 8, "lights computed per object"),
     "hdr_precision": Option((GRAPHICS, ASSETS), 1, 0, 1, "1: 64-bit colour buffer, 0: 32-bit"),
     "opaque_copy": Option((GRAPHICS, ASSETS), 1, 0, 1, "extra copy of the image, for effects seen through glass"),
@@ -194,7 +195,8 @@ def _settings(bundle, ed, v):
     if a < 0 or z < 0:
         raise SmoothError("This game version is not supported (settings not found).")
     for key, field, fmt in (("crowd_fidelity", b"AllowHighFidelityCrowd", "<i"),
-                            ("crowd_shadows", b"AllowCrowdReceiveShadows", "<i")):
+                            ("crowd_shadows", b"AllowCrowdReceiveShadows", "<i"),
+                            ("interface_copy", b"AllowUIColorspaceConversion", "<i")):
         entry = struct.pack("<I", len(field)) + field
         if d.count(entry, a, z) != 1:
             raise SmoothError("This game version is not supported (settings not found).")
@@ -248,13 +250,13 @@ def _shader(file, bundle, light):
     return bundle.rebuild_resized(f.replace(obj, new)) if light else bundle.raw
 
 
-_NOTE_BEFORE = b"Choose the quality of graphics to watch 3D matches in."
-_NOTE = b"FM27 Smooth is on. Keep Custom for smoother 3D matches."
+_NOTE_BEFORE = b"Your PC's Graphics Capability"
+_NOTE = b"FM27 Smooth on - PC Capability"
 _AS_WRITTEN, _TRANSLATED = 0, 2  # how the game fills a text: as it is in the file, or from its translations
 
 
 def _interface(bundle, ed, v):
-    """The line under Graphics Quality. Both sentences take the same room in the file."""
+    """A title in the graphics preferences. Both sentences take the same room in the file."""
     def stored(text):
         return struct.pack("<I", len(text)) + text + bytes(-len(text) % 4)
 

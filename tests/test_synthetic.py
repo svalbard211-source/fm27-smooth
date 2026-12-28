@@ -260,7 +260,8 @@ class ThisComputer(unittest.TestCase):
         system.set_preference(None, system.FRAME_RATE, None)
         self.assertIsNone(system.preference(None, system.FRAME_RATE))
         self.assertEqual([windows._stored_name(n) for n in system.CUSTOM],
-                         ["CurrentQualityTierSave_h3058354026", "UnityGraphicsQuality_h1669003810"])
+                         ["CurrentQualityTierSave_h3058354026", "UnityGraphicsQuality_h1669003810",
+                          "CustomTier.MSAAQuality_h2824330817"])
 
     @unittest.skipUnless(sys.platform == "darwin", "Mac")
     def test_scale_on_mac(self):
