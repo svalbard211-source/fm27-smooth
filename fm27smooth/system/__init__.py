@@ -49,5 +49,5 @@ else:
 
 IS_MAC = sys.platform == "darwin"
 
-__all__ = ["CUSTOM", "FRAME_RATE", "IS_MAC", "SCALE", "SIZE", "USE_NATIVE", "app_data", "epic_manifests", "fastest_rate", "game_running",
-           "graphics_card", "preference", "screen", "set_preference", "steam_roots"]
+__all__ = ["CUSTOM", "FRAME_RATE", "IS_MAC", "SCALE", "SIZE", "USE_NATIVE", "app_data", "epic_manifests",
+           "fastest_rate", "game_running", "graphics_card", "preference", "screen", "set_preference", "steam_roots"]
