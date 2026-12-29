@@ -25,6 +25,14 @@
     <Reference Include="$(GameDir)/BepInEx/interop/UnityEngine*.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/FM.UI.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/FM.Graphics.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/FMGame.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/FM.GamePlugin.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/SI.Bindable.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/SI.Bindable.Reference.Core.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/SI.Interop.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/SI.UI.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Unity.Addressables.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Unity.ResourceManager.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/Unity.Collections.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/Unity.Mathematics.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/SI.Core.dll" />
