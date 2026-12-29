@@ -6,6 +6,8 @@ Kun peli on päivittynyt, avaa `Install` uudelleen. Jos haluat poistaa modin, su
 
 Install lisää pelin kansioon modin ja BepInExin, ohjelman joka lataa sen. Jos sinulla on jo BepInEx, se säilyttää omasi. Pelin tiedostoihin tai tallennuksiisi ei kosketa.
 
+Intro ohitetaan vasta, kun olet katsonut sen kerran loppuun asti. Jos haluat pitää sen, avaa pelin kansiosta `BepInEx\config\fm27smooth.cfg` ja aseta `SkipIntro` arvoon `false`. Continue-painikkeella peli tekee edelleen samat laskut, joten pitkissä laskuissa et huomaa juuri eroa. Omilla tallennuksillani arvioin säästön olevan 5–10 minuuttia koko kauden aikana.
+
 Modi valitsee 3D-grafiikan tarkkuuden näytönohjaimesi ja näyttösi mukaan, säätää sitä hieman ottelun aikana ja suurentaa sitten kuvan. Tasolla `Custom` se käyttää omaa Render Scale -asetustasi. Omalla koneellani 4K:ssa High pyörii alkuperäisessä pelissä 8–10 fps ja modin kanssa 140–160 fps, kun 3D lasketaan hieman alle 1080p-tarkkuudella. Sharper Image ei näy `Custom`-tasolla eikä silloin, kun 3D on jo täydellä tarkkuudella.
 
 Jos katsomot tyhjenevät, kun vaihdat tasolle `Custom` kesken ottelun, vaihda takaisin High-tasolle. Peli tekee niin myös ilman modia.

@@ -6,6 +6,8 @@ Når spillet har fått en oppdatering, åpner du `Install` igjen. For å fjerne 
 
 Install legger modden og BepInEx, programmet som laster den, i mappen til spillet. Hvis du allerede har BepInEx, beholder den ditt. Filene til spillet og lagringene dine endres ikke.
 
+Introen hoppes først over når du har sett hele én gang. Hvis du vil beholde den, åpner du `BepInEx\config\fm27smooth.cfg` i mappen til spillet og setter `SkipIntro` til `false`. Med Continue gjør spillet fortsatt de samme beregningene, så når de er lange, merker du ikke så stor forskjell. På lagringene mine regner jeg med at det sparer 5 til 10 minutter på en hel sesong.
+
 Modden velger oppløsningen på 3D-grafikken etter skjermkortet og skjermen din, justerer den litt under kampen og forstørrer så bildet. På nivået `Custom` bruker den din egen Render Scale. På min PC i 4K går High i 8 til 10 fps med originalspillet og 140 til 160 med modden, med 3D-grafikken litt under 1080p. Sharper Image vises ikke i `Custom`, eller når 3D-grafikken allerede er i full oppløsning.
 
 Hvis tribunene blir tomme når du bytter til `Custom` under en kamp, bytt tilbake til High. Spillet gjør det også uten modden.

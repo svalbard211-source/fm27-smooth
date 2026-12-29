@@ -6,6 +6,8 @@ Ha frissül a játék, nyisd meg újra az `Install` fájlt. A mod eltávolítás
 
 Az Install a játék mappájába teszi a modot és a BepInExet, vagyis a programot, ami betölti. Ha már van BepInExed, a tiéd marad. A játék fájljai és a mentéseid nem változnak.
 
+Az intrót csak akkor ugorja át, ha egyszer már végignézted. Ha meg akarod tartani, nyisd meg a játék mappájában a `BepInEx\config\fm27smooth.cfg` fájlt, és állítsd a `SkipIntro` értékét `false`-ra. A Continue után a játék továbbra is ugyanazokat a számításokat végzi, ezért ha ezek hosszúak, nem látsz majd nagy különbséget. Az én mentéseimen becslésem szerint 5-10 percet spórol egy teljes szezon alatt.
+
 A mod a videokártyádhoz és a képernyődhöz választja a 3D grafika felbontását, meccs közben kicsit igazít rajta, aztán felnagyítja a képet. A `Custom` szinten a te Render Scale értékedet használja. Az én gépemen 4K-ban a High 8-10 fps-sel megy az eredeti játékban, a moddal pedig 140-160-nal, kicsivel 1080p alatt számolt 3D grafikával. A Sharper Image nem jelenik meg `Custom` szinten, és akkor sem, ha a 3D grafika már teljes felbontású.
 
 Ha meccs közben `Custom` szintre váltasz, és kiürülnek a lelátók, válts vissza High szintre. A játék ezt a mod nélkül is csinálja.

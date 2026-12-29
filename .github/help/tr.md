@@ -6,6 +6,8 @@ Oyun güncellenince `Install` dosyasını yeniden aç. Modu kaldırmak için oyu
 
 Install, oyunun klasörüne modu ve onu yükleyen program olan BepInEx'i ekler. Zaten BepInEx varsa seninki kalır. Oyunun dosyaları ve kayıtların değişmez.
 
+Giriş videosu ancak bir kez sonuna kadar izledikten sonra atlanır. Kalmasını istersen oyunun klasöründeki `BepInEx\config\fm27smooth.cfg` dosyasını aç ve `SkipIntro` değerini `false` yap. Continue'da oyun yine aynı hesaplamaları yapıyor, yani uzun sürdüklerinde pek fark görmezsin. Benim kayıtlarımda bütün bir sezonda 5-10 dakika kazandıracağını tahmin ediyorum.
+
 Mod, 3D çözünürlüğünü ekran kartına ve ekranına göre seçer, maç sırasında biraz ayarlar, sonra görüntüyü büyütür. `Custom` seviyesinde senin Render Scale ayarını kullanır. Benim bilgisayarımda 4K'da High, orijinal oyunla 8-10 fps, modla 140-160 fps veriyor; 3D ise 1080p'nin biraz altında hesaplanıyor. Sharper Image, `Custom` seviyesinde veya 3D zaten tam çözünürlükteyken görünmez.
 
 Maç sırasında `Custom` seviyesine geçince tribünler boşalırsa High'a geri dön. Oyun bunu mod olmadan da yapıyor.

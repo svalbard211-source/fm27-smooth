@@ -6,6 +6,8 @@ FM27 Smooth, Football Manager 27 için bir performans modu. Maçların daha hız
 
 Harici ekran kartı olmayan bir mini bilgisayarda denedim ve 4K maçlar 10 fps'den yaklaşık 160 fps'ye çıktı. 3D daha küçük hesaplanıp sonra büyütüldüğü için görüntü biraz daha az net.
 
+Giriş videolarını da atlıyor. Bu, oyunu her açışında yaklaşık 30 saniye kazandırıyor, günde bir kez açıyorsan yılda aşağı yukarı 3 saat eder. Continue'ya bastığında da işlem penceresi en az 3 saniye açık kalmak yerine oyun hazır olunca kapanıyor.
+
 [![FM27 Smooth, video](../video.jpg)](https://svalbard211-source.github.io/fm27-smooth/fm27-smooth.mp4)
 
 ## Kurulum

@@ -6,6 +6,8 @@ Nach einem Update des Spiels öffnest du `Install` noch einmal. Um die Mod zu en
 
 Install legt die Mod und BepInEx, das Programm, das sie lädt, in den Ordner des Spiels. Wenn du BepInEx schon hast, bleibt deins. Die Dateien des Spiels und deine Spielstände werden nicht verändert.
 
+Das Intro wird erst übersprungen, wenn du es einmal ganz angesehen hast. Wenn du es behalten willst, öffne `BepInEx\config\fm27smooth.cfg` im Ordner des Spiels und setz `SkipIntro` auf `false`. Bei Continue macht das Spiel weiterhin dieselben Berechnungen, bei langen merkst du also kaum einen Unterschied. Bei meinen Spielständen rechne ich mit 5 bis 10 Minuten Ersparnis über eine ganze Saison.
+
 Die Mod wählt die Auflösung der 3D-Grafik passend zu deiner Grafikkarte und deinem Bildschirm, passt sie während der Partie leicht an und vergrößert dann das Bild. In der Stufe `Custom` nimmt sie deinen eigenen Wert bei Render Scale. Auf meinem PC in 4K läuft High im Originalspiel mit 8 bis 10 fps und mit der Mod mit 140 bis 160, bei 3D-Grafik etwas unter 1080p. Sharper Image erscheint nicht bei `Custom` und auch nicht, wenn die 3D-Grafik schon in voller Auflösung läuft.
 
 Wenn die Tribünen leer werden, weil du während einer Partie auf `Custom` wechselst, geh zurück auf High. Das macht das Spiel auch ohne die Mod.

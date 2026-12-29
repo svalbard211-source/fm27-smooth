@@ -23,6 +23,6 @@ jobs:
         uses: actions/attest-build-provenance@v3
         with:
           subject-path: dist/*.zip
-      - run: gh release create ${{ github.ref_name }} dist/* --title "FM27 Smooth ${{ github.ref_name }}" --generate-notes
+      - run: gh release create ${{ github.ref_name }} dist/* --title "FM27 Smooth ${{ github.ref_name }}" --notes-file .github/release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}

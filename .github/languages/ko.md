@@ -6,6 +6,8 @@ FM27 Smooth는 Football Manager 27용 성능 모드입니다. 3D 그래픽(조�
 
 별도 그래픽카드가 없는 미니 PC에서 테스트했고, 4K 경기가 10fps에서 약 160fps로 올랐습니다. 3D를 작게 그린 뒤 확대하기 때문에 화면은 조금 덜 선명합니다.
 
+인트로 영상도 건너뛰기 때문에 게임을 켤 때마다 약 30초가 줄고, 하루에 한 번 켠다면 1년에 3시간 정도가 됩니다. 그리고 Continue를 누르면 처리 창이 최소 3초 동안 떠 있지 않고 게임이 준비되면 닫힙니다.
+
 [![FM27 Smooth, video](../video.jpg)](https://svalbard211-source.github.io/fm27-smooth/fm27-smooth.mp4)
 
 ## 설치
