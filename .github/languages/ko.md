@@ -14,6 +14,6 @@ FM27 Smooth는 Football Manager 27용 성능 모드입니다. 3D 그래픽(조�
 
 ## 게임에서
 
-게임 환경설정을 열고 Graphics Quality를 찾으세요. `Custom`은 부드러운 버전이고 `High`는 원래 화면입니다. 게임을 다시 시작하지 않고 경기 중에도 바꿀 수 있습니다.
+이 모드는 게임에 이미 있는 `Custom` 단계를 바꿉니다. 게임 환경설정에서 Graphics Quality를 `Custom`으로 설정하면 모드가 적용됩니다. `High`는 원래 게임과 거의 비슷하게 보이며, 다시 시작하지 않고 경기 중에도 바꿀 수 있습니다. Render Scale을 높이면 화면은 더 선명해지지만 게임은 느려집니다.
 
 잘 안 되는 것이 있으면 [도움말 페이지](../help/ko.md)를 봐 주세요. [의견을 보내 주셔도](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose) 좋습니다.

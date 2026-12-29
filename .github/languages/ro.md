@@ -14,6 +14,6 @@ L-am testat pe un mini PC fără placă video dedicată, iar meciurile în 4K au
 
 ## În joc
 
-Deschide preferințele jocului și caută Graphics Quality. `Custom` este versiunea fluidă, iar `High` este imaginea originală. Poți trece de la una la alta în timpul unui meci, fără să repornești jocul.
+Modul schimbă nivelul `Custom`, care există deja în joc. Deschide preferințele jocului și pune Graphics Quality pe `Custom` ca să joci cu el. `High` arată aproape ca jocul original, și poți trece de la unul la altul în timpul unui meci, fără repornire. Dacă mărești Render Scale, imaginea e mai clară, dar jocul e mai lent.
 
 Dacă ceva nu merge, uită-te pe [pagina de ajutor](../help/ro.md). Poți și să [îmi trimiți părerea ta](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

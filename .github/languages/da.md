@@ -14,6 +14,6 @@ Jeg har testet den på en mini-pc uden separat grafikkort, og kampe i 4K gik fra
 
 ## I spillet
 
-Åbn spillets indstillinger, og find Graphics Quality. `Custom` er den flydende version, og `High` er det originale udseende. Du kan skifte mellem dem under en kamp uden at genstarte spillet.
+Modden ændrer niveauet `Custom`, som allerede findes i spillet. Åbn spillets indstillinger, og sæt Graphics Quality til `Custom` for at spille med den. `High` ligner næsten det originale spil, og du kan skifte mellem dem under en kamp uden at genstarte. Med højere Render Scale bliver billedet skarpere, men spillet langsommere.
 
 Hvis noget ikke virker, så kig på [hjælpesiden](../help/da.md). Du kan også [sende mig din feedback](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

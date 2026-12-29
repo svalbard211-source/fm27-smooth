@@ -14,6 +14,6 @@ Saya sudah mencobanya di mini PC tanpa kartu grafis terpisah, dan pertandingan d
 
 ## Di dalam game
 
-Buka preferensi game lalu cari Graphics Quality. `Custom` adalah versi yang lancar dan `High` adalah tampilan asli. Kamu bisa berganti di tengah pertandingan tanpa memulai ulang game.
+Mod ini mengubah level `Custom` yang sudah ada di dalam game. Buka preferensi game lalu atur Graphics Quality ke `Custom` untuk memakainya. `High` terlihat hampir seperti game aslinya, dan kamu bisa berganti di tengah pertandingan tanpa memulai ulang. Render Scale yang lebih tinggi membuat gambar lebih tajam, tapi game lebih lambat.
 
 Kalau ada yang tidak jalan, lihat [halaman bantuan](../help/id.md). Kamu juga bisa [mengirim masukan](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

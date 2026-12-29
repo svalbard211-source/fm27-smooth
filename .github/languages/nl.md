@@ -14,6 +14,6 @@ Ik heb hem getest op een mini-pc zonder losse videokaart, en wedstrijden in 4K g
 
 ## In het spel
 
-Open de voorkeuren van het spel en zoek Graphics Quality. `Custom` is de vloeiende versie en `High` is het originele beeld. Je kunt tijdens een wedstrijd wisselen, zonder het spel opnieuw te starten.
+De mod past het niveau `Custom` aan dat al in het spel zit. Open de voorkeuren van het spel en zet Graphics Quality op `Custom` om ermee te spelen. `High` ziet er bijna uit als het originele spel, en je kunt tijdens een wedstrijd wisselen zonder opnieuw te starten. Met een hogere Render Scale wordt het beeld scherper, maar het spel trager.
 
 Werkt er iets niet, kijk dan op de [hulppagina](../help/nl.md). Je kunt me ook [feedback sturen](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

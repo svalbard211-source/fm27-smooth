@@ -14,6 +14,6 @@ Ich habe sie auf einem Mini-PC ohne eigene Grafikkarte getestet, und Spiele in 4
 
 ## Im Spiel
 
-Öffne die Einstellungen des Spiels und such nach Graphics Quality. `Custom` ist die flüssige Version und `High` die ursprüngliche Grafik. Du kannst während einer Partie zwischen beiden wechseln, ohne das Spiel neu zu starten.
+Die Mod ändert die Stufe `Custom`, die es im Spiel schon gibt. Öffne die Einstellungen des Spiels und stell Graphics Quality auf `Custom`, um mit ihr zu spielen. `High` sieht fast wie das Originalspiel aus, und du kannst während einer Partie ohne Neustart zwischen beiden wechseln. Mit höherem Render Scale wird das Bild schärfer, aber das Spiel langsamer.
 
 Wenn etwas nicht klappt, schau auf die [Hilfeseite](../help/de.md). Du kannst mir auch [Feedback schicken](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

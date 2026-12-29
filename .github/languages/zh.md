@@ -14,6 +14,6 @@ FM27 Smooth 是 Football Manager 27 的性能优化 MOD。它简化了 3D 画面
 
 ## 在游戏中
 
-打开游戏设置，找到 Graphics Quality。`Custom` 是流畅版，`High` 是原始画面。比赛中就可以切换，不用重启游戏。
+这个 MOD 修改的是游戏里原有的 `Custom` 档位。打开游戏设置，把 Graphics Quality 设为 `Custom` 就能使用。`High` 看起来和原版游戏几乎一样，比赛中就可以切换，不用重启。调高 Render Scale 画面会更清晰，但游戏会变慢。
 
 如果有问题，可以看看[帮助页面](../help/zh.md)，也可以[给我反馈](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose)。

@@ -14,6 +14,6 @@ Olen testannut sitä minitietokoneella, jossa ei ole erillistä näytönohjainta
 
 ## Pelissä
 
-Avaa pelin asetukset ja etsi Graphics Quality. `Custom` on sulava versio ja `High` on alkuperäinen ulkoasu. Voit vaihtaa niiden välillä ottelun aikana käynnistämättä peliä uudelleen.
+Modi muuttaa tasoa `Custom`, joka on pelissä jo valmiina. Avaa pelin asetukset ja valitse Graphics Quality -kohtaan `Custom`, niin pelaat modin kanssa. `High` näyttää melkein alkuperäiseltä peliltä, ja voit vaihtaa niiden välillä ottelun aikana käynnistämättä uudelleen. Suurempi Render Scale tekee kuvasta terävämmän mutta pelistä hitaamman.
 
 Jos jokin ei toimi, katso [ohjesivu](../help/fi.md). Voit myös [lähettää minulle palautetta](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

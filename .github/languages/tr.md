@@ -14,6 +14,6 @@ Harici ekran kartı olmayan bir mini bilgisayarda denedim ve 4K maçlar 10 fps'd
 
 ## Oyunda
 
-Oyunun tercihlerini aç ve Graphics Quality ayarını bul. `Custom` akıcı sürüm, `High` ise orijinal görüntü. Oyunu yeniden başlatmadan, maç sırasında ikisi arasında geçiş yapabilirsin.
+Mod, oyunda zaten bulunan `Custom` seviyesini değiştiriyor. Modla oynamak için oyunun tercihlerini aç ve Graphics Quality ayarını `Custom` yap. `High` neredeyse orijinal oyun gibi görünüyor ve yeniden başlatmadan, maç sırasında ikisi arasında geçiş yapabilirsin. Render Scale'i yükseltirsen görüntü netleşir ama oyun yavaşlar.
 
 Bir şey çalışmazsa [yardım sayfasına](../help/tr.md) bak. Bana [geri bildirim de gönderebilirsin](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

@@ -14,6 +14,6 @@ Lo he probado en un mini PC sin tarjeta gráfica dedicada, y los partidos en 4K 
 
 ## En el juego
 
-Abre las preferencias del juego y busca Graphics Quality. `Custom` es la versión fluida y `High` es la imagen original. Puedes cambiar de una a otra durante un partido, sin reiniciar el juego.
+El mod cambia el nivel `Custom` que ya existe en el juego. Abre las preferencias del juego y pon Graphics Quality en `Custom` para jugar con él. `High` se ve casi como el juego original, y puedes cambiar de uno a otro durante un partido sin reiniciar. Si subes Render Scale, la imagen es más nítida pero el juego va más lento.
 
 Si algo no funciona, mira la [página de ayuda](../help/es.md). También puedes [enviarme tu opinión](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
