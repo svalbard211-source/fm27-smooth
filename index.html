@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>FM27 Smooth</title>
+<meta name="description" content="FM27 Smooth simplifies the 3D matches in Football Manager 27 so they run faster.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a15);--ink:light-dark(#18211a,#eef2ec);--soft:light-dark(#566158,#a5b0a6);--link:light-dark(#0b50b8,#8fbcff);--line:light-dark(#d9dfd8,#2f3a31);--tint:light-dark(#f3f5f2,#1b231d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "PT Sans",Verdana,sans-serif;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding:0 24px}
+header{border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;gap:10px;min-height:52px}
+header a{margin-left:auto;padding:10px 0}
+h1{font-size:21px;font-weight:400;line-height:1.45;margin:0}
+h1.in{margin:auto;padding-block:60px 38px}
+h2{font-size:20px;font-weight:700;line-height:1.3;margin:0}
+p{margin:0 0 14px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.pitch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+canvas{display:block;width:100%;height:clamp(225px,29vw,420px)}
+.pitch div{position:relative}
+.pitch div::after{content:'';position:absolute;inset:auto 0 0;height:62px;background:linear-gradient(#1d452800,#1d4528 40%)}
+.pitch span{position:absolute;left:max(24px,calc(50vw - 536px));bottom:5px;z-index:1;color:#fff}
+.pitch div+div span{left:20px}
+.pitch button{position:absolute;inset:12px auto auto 24px;font:700 17px "PT Sans",sans-serif;padding:11px 20px;border:0;border-radius:4px;background:#fff;color:#18211a}
+section .in{display:grid;grid-template-columns:300px minmax(0,34em);gap:12px 48px;padding-block:48px}
+section p:last-child{margin:0}
+section+section{background:var(--tint);border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;max-width:420px;margin-bottom:20px;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--soft);text-align:left}
+th,td{padding:11px 0;border-bottom:1px solid var(--line)}
+#help{max-width:700px;margin:auto;padding:48px 24px 64px}
+#help h1{font-size:28px;font-weight:700;padding:18px 0 0}#help h2{margin:28px 0 6px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:16px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;padding-block:20px}
+footer span{margin-right:auto}
+[hidden]{display:none!important}
+@media(max-width:800px){.pitch{grid-template-columns:1fr}.pitch div+div span{left:24px}h1{font-size:20px}h1.in{padding-block:52px 32px}section .in{grid-template-columns:minmax(0,1fr);padding-block:36px 40px}}
+.tale{padding-block:34px 44px}.tale p{max-width:36em}.tale p:last-child{margin:0}
+footer a+a{margin-left:0}
+</style></head><body>
+<header><div class="in">
+<svg role="img" aria-label="FM27 Smooth" width="148" height="24" viewBox="129 290 1086 176" fill="currentColor"><path fill-rule="evenodd" d="M 1185.4 291.3 C 1177 296, 1141.9 354.4, 1115 408.5 C 1102.2 434.3, 1099.2 439.4, 1094.5 444.3 C 1082.2 457.2, 1073 455.7, 1073 440.7 C 1073 430.8, 1078.7 417.2, 1098 380.9 C 1109.6 359.2, 1108.7 360, 1121.9 360 C 1128.4 360, 1131.1 359.6, 1132 358.5 C 1135.3 354.5, 1126.6 345, 1119.5 345 C 1118.1 345, 1117 344.8, 1117 344.7 C 1117 344.5, 1117.9 341.7, 1119 338.5 C 1123.1 326.5, 1120.5 313, 1114 313 C 1110.3 313, 1106.6 317.7, 1096.5 335.2 L 1089.5 347.5 1078.1 348 C 1068.7 348.4, 1066.5 348.8, 1065.6 350.3 C 1063.3 353.9, 1068.4 358.8, 1078.7 362.7 C 1080.8 363.5, 1080.6 364.1, 1071.1 384 C 1055.2 417.4, 1052.5 425.5, 1053.2 438 C 1054.6 461.1, 1074.8 470.9, 1095.5 458.5 C 1102 454.5, 1102 454.5, 1102 456.4 C 1102 459, 1106.9 463.1, 1109.6 462.8 C 1112.6 462.4, 1111.9 463.6, 1124.8 437 C 1130.3 425.7, 1137.2 412.9, 1140 408.5 C 1148.6 395.3, 1170.6 375, 1176.2 375 C 1178.5 375, 1177.7 377.1, 1169.7 391.3 C 1155 417.1, 1150.9 427.3, 1150.2 440.2 C 1149.8 447.7, 1150.1 449.5, 1152 453.5 C 1156.4 462.5, 1169.3 466.4, 1182.6 462.5 C 1203.1 456.7, 1221.9 429.6, 1213.1 418.9 C 1210.3 415.5, 1208.7 416.9, 1202.1 428 C 1190.7 447.1, 1178.1 457.2, 1173.6 450.8 C 1169.5 445, 1172.6 433.9, 1184.1 412.8 C 1201 381.8, 1202.1 379, 1199.5 370.4 C 1197.5 363.5, 1191.3 358, 1185.6 358 C 1181.6 358, 1174 360.9, 1168.2 364.7 C 1165.2 366.6, 1163 367.7, 1163.1 367.3 C 1163.3 366.8, 1168.4 358.6, 1174.4 349 C 1189.9 324.2, 1193.3 316.8, 1193.7 306 C 1194.1 297, 1193.2 293.8, 1189.5 291.4 C 1187.9 290.4, 1187 290.4, 1185.4 291.3 M 705.5 303.8 C 672.8 314.8, 641.9 350.2, 641.6 377 C 641.4 392.6, 648.7 402.7, 670.9 417.9 C 696.8 435.7, 698.1 436.9, 696.4 441.8 C 695.1 445.6, 688 449, 681.5 449 C 671 449, 661.2 444.6, 646.6 433.5 C 635.8 425.2, 632.7 423.8, 624.9 423.2 C 613.6 422.4, 608.5 425.3, 611.4 430.8 C 613.5 434.8, 628.7 449.2, 635.2 453.3 C 666 473, 702.7 467.9, 715.2 442.2 C 720.6 431, 717.9 422.2, 706.9 415.3 C 678.4 397.3, 672.4 392.6, 668.8 385.6 C 665.9 379.9, 666.6 372.1, 671 363.3 C 678.2 348.9, 705.7 325.2, 720.5 320.5 C 734.6 316.1, 734.7 322.7, 721 344.4 C 710.4 361.2, 708.5 369.1, 712.9 377.8 C 718.3 388.4, 723.1 387.9, 730.1 375.7 C 732.4 371.7, 736.9 364.4, 740.1 359.3 C 751.2 342, 753 333.2, 747.8 322 C 739 302.9, 725.4 297, 705.5 303.8 M 419.1 304.6 C 400.4 309.6, 387 327.5, 387 347.6 C 387 354.8, 387.8 355.2, 401.7 355.4 L 413.4 355.5 414.6 347.9 C 416.8 334, 422.3 328, 433.2 328 C 450.8 328, 455.4 352.5, 441.7 373.1 C 437.8 379, 430.9 387.4, 408.9 412.7 C 400.9 421.9, 392.7 431.7, 390.7 434.3 L 387 439.2 387 449.5 C 387 459.1, 387.2 460, 389.2 461.4 C 392.2 463.5, 471.9 463.8, 476 461.7 C 478.4 460.5, 478.5 460, 478.8 450.1 C 479 443.4, 478.7 439.3, 477.9 438.4 C 477 437.3, 471.7 437, 450.4 437 C 429.9 437, 424 436.7, 424 435.8 C 424 435.1, 429.7 428.2, 436.7 420.5 C 454.8 400.3, 463 390.4, 468.2 381.9 C 488.3 349.7, 478.4 312.6, 447.5 304.6 C 440.2 302.6, 426.3 302.6, 419.1 304.6 M 130.7 306.8 C 128.1 309.6, 128.1 459, 130.7 461.1 C 131.8 462.1, 135.5 462.5, 143.5 462.5 C 151.5 462.5, 155.2 462.1, 156.3 461.1 C 157.8 459.9, 158 456.4, 158 429.4 L 158 399 178.8 399 C 205.2 399, 204 399.7, 204 385.6 C 204 378.2, 203.6 374.9, 202.7 374.1 C 201.8 373.4, 193.7 372.9, 179.9 372.8 L 158.5 372.5 158.5 352 L 158.5 331.5 184.5 331 C 198.8 330.7, 211.1 330.1, 211.8 329.7 C 213.5 328.6, 213.5 307.9, 211.8 306.2 C 210.9 305.3, 200.6 305, 171.5 305 C 134.8 305, 132.2 305.1, 130.7 306.8 M 233 307 C 231 309, 231 310.3, 231 383.8 C 231 446.8, 231.2 458.9, 232.4 460.6 C 233.7 462.3, 235.1 462.5, 244.5 462.5 C 260.8 462.5, 259.4 467.9, 258.7 407.6 C 258.3 380.1, 258.4 358.1, 258.9 358.6 C 259.3 359.1, 261.6 366, 264 374 C 274.9 411, 288.1 453.5, 289.1 454.5 C 289.6 455, 293.6 455.7, 298 455.8 C 309.7 456.4, 308.2 459.3, 324.5 404.8 C 332.2 379, 338.8 358, 339.1 358 C 339.5 358, 339.6 380.6, 339.3 408.2 C 338.8 452.4, 339 458.7, 340.3 460.5 C 342.6 463.5, 363.4 463.5, 365.6 460.6 C 366.8 458.9, 367 446.8, 367 383.8 C 367 310.3, 367 309, 365 307 C 362.1 304.1, 332.3 303.9, 329.7 306.8 C 328.9 307.7, 321.7 330.7, 313.9 357.7 C 306 384.8, 299.3 406.6, 298.9 406.2 C 298.5 405.8, 295.7 396.7, 292.6 386 C 274.8 323.9, 270.2 308.9, 268.5 307 C 265.7 303.9, 236.1 303.9, 233 307 M 491.6 307.2 C 490.4 308.8, 490 311.9, 490 318 C 490 331.9, 487.6 331, 522.6 331 C 538.8 331, 552 331.2, 552 331.5 C 552 331.8, 549.4 337.3, 546.1 343.8 C 529.3 377.4, 514.4 418.6, 507.9 449.5 L 505.9 459.5 508 461.2 C 509.8 462.7, 512 462.9, 521.7 462.7 C 535.6 462.5, 535.9 462.2, 538.4 449.3 C 544.6 417.5, 558.2 377.9, 574.2 345 C 582.2 328.7, 582.3 328.4, 582.8 319.3 C 583.1 311.8, 582.9 309.5, 581.6 307.5 L 580 305 536.5 305 L 493.1 305 491.6 307.2 M 765.7 359.2 C 757.7 369.9, 733.1 418.4, 728.4 432.8 C 723.6 447.2, 724.8 458.2, 731.6 462.7 C 736.5 465.9, 738.6 463.9, 744.4 450.5 C 758.9 416.7, 774.4 394.6, 794 379.9 C 806.3 370.7, 806 372.9, 791.9 396.1 C 778.4 418.4, 775.8 423.5, 771.9 435.3 C 767 449.7, 769.1 461.7, 776.9 465 C 781.1 466.7, 783.2 465.1, 786.5 457.8 C 801.2 424.7, 814.1 404.7, 831.4 388.3 C 851.4 369.4, 853.3 371.8, 837.8 396.4 C 823.4 419.5, 817.1 435.2, 818.6 444.5 C 820.7 457.5, 828.8 463.5, 844 463.5 C 856.2 463.4, 863.8 460.1, 873.8 450.3 C 879.3 444.9, 880.6 444.1, 881.5 445.4 C 888.7 456.1, 892.9 459.6, 901.9 462.5 C 922.1 469.2, 948.5 447.1, 958.5 414.9 C 960.2 409.6, 960.4 409.4, 964.9 408.3 C 967.4 407.7, 969.6 407.3, 969.8 407.5 C 969.9 407.6, 969.3 410.8, 968.4 414.6 C 962.1 441.4, 975.9 463.4, 999 463.4 C 1017.2 463.4, 1036.5 444.8, 1046.1 417.8 C 1048.1 412.3, 1049.9 408.9, 1051 408.5 C 1054.3 407.5, 1056.4 404.2, 1055 402.5 C 1054.3 401.7, 1053 401, 1052.1 401 C 1050.8 401, 1050.5 399.7, 1050.4 392.7 C 1050.4 382.4, 1048.5 378.3, 1039.5 368.3 C 1031.5 359.6, 1027 357.5, 1017.9 358.3 C 1006 359.4, 994.7 367.2, 982.1 383.2 C 974.5 392.7, 966.5 400, 963.5 400 C 962.7 400, 962.1 397.4, 961.8 391.7 C 961.1 381.9, 959.9 379.1, 951.6 369.2 C 944.5 360.8, 939.7 358, 932.2 358 C 911.4 358, 888.2 382, 879.7 412.4 C 874.9 429.3, 856.7 453, 848.5 453 C 845 453, 843 449.3, 843 442.7 C 843 435.4, 845.9 428.8, 857.5 409 C 869.5 388.6, 872.3 379.6, 870.1 369.6 C 866.8 354.9, 852.5 355.8, 833.3 371.9 L 826.2 377.8 825.5 373.2 C 824.1 363.8, 818.9 358, 811.8 358 C 805.6 358, 792.4 365.6, 782.8 374.8 L 779 378.4 779 373.5 C 779 359.2, 771.6 351.3, 765.7 359.2 M 939 375.9 C 936.4 380.9, 940.4 399.7, 943.1 394.8 C 944.9 391.6, 946.2 379.6, 945.1 376.8 C 943.9 373.5, 940.6 373.1, 939 375.9 M 1027 377 C 1025 381.8, 1028 396, 1030.9 396 C 1032 396, 1034 386.4, 1034 381.1 C 1034 373.8, 1029.4 371.1, 1027 377 M 916.7 389.8 C 906.6 401.9, 898 424.1, 898 437.9 C 898 446.5, 899.5 449.4, 904 449.8 C 913.1 450.6, 926.4 435.6, 935.7 413.9 L 939.3 405.7 936.4 403.6 C 931.3 399.9, 927.1 394.7, 924.8 389.2 C 923.6 386.4, 922.4 384, 922.1 384.1 C 921.8 384.1, 919.4 386.7, 916.7 389.8 M 1006 389.2 C 994.8 403.3, 988.1 419.8, 987.3 435.2 C 986.8 443.2, 987 445.4, 988.4 447.5 C 994.7 457, 1014.8 437.8, 1024.5 413.1 L 1027.2 406.2 1021.2 400.3 C 1016.9 396.1, 1014.7 393, 1013.4 389.2 C 1012.4 386.4, 1011.2 384, 1010.9 384 C 1010.5 384, 1008.3 386.4, 1006 389.2"/></svg><a href="https://github.com/svalbard211-source/fm27-smooth/releases/latest">Download</a>
+</div></header>
+<div id="home">
+<h1 class="in">This mod simplifies the 3D matches in Football Manager 27 so they run faster</h1>
+<div class="pitch"><div><canvas role="img" aria-label="A football match seen from above, moving in jerks"></canvas><span>Without the mod</span></div>
+<div><canvas role="img" aria-label="The same match, moving smoothly"></canvas><span>With it</span></div><button id="play" hidden>Play</button></div>
+<main class="in tale">
+<p>My PC is a mini PC with no real graphics card, and in 4K the matches ran at 10 fps. With the mod I get 160, though the picture is slightly softer.</p>
+<p>Once you've <a href="https://github.com/svalbard211-source/fm27-smooth/releases/latest">downloaded it</a> for Windows or Mac, unzip it, close the game and open the file called Turn on. It takes a few minutes and tells you when it's done. Then check that Graphics Quality is set to Custom in the game's preferences, because that's the level the mod changes.</p>
+<p>I haven't been able to try it with another graphics card, so <a href="https://github.com/svalbard211-source/fm27-smooth/issues/new/choose">tell me what you get</a> with yours.</p>
+</main>
+</div>
+<div id="help" hidden>
+<a href="#top">Back</a>
+<h1>Help</h1>
+<h2>Removing the mod</h2>
+<p>Close the game and open the file called Turn off, in the same folder as Turn on. It puts the original game files back.</p>
+<h2>The game got an update</h2>
+<p>Open Turn on again, because the update may have replaced the files.</p>
+<h2>On a Mac</h2>
+<p>Take the zip called FM27-Smooth-Mac. You need <a href="https://www.python.org/downloads/">Python</a> first, and macOS will probably block the file until you allow it in Privacy &amp; Security. Nobody has tried the Mac version with the game yet.</p>
+<h2>Windows shows a warning</h2>
+<p>That can happen because the files aren't signed, which means Windows doesn't know who made them. The <a href="https://github.com/svalbard211-source/fm27-smooth">code is public</a> if you want to look at it first. If your antivirus names an actual threat, stop there and <a href="https://github.com/svalbard211-source/fm27-smooth/issues/new/choose">tell me</a>.</p>
+<h2>The picture is too blurry</h2>
+<p>In 4K the mod can draw the match smaller and enlarge it. You can raise Render Scale in the game's preferences to make it sharper, and you'll lose some speed. You can also set Graphics Quality to High, which looks almost like the original game, and switch back to Custom during a match without restarting.</p>
+<h2>You use other mods</h2>
+<p>It can clash with mods that change the stadiums or the crowd.</p>
+<h2>What it does to your game</h2>
+<p>It changes the game's own files, which the game's license may not allow. Your saves aren't touched. A copy of the original files is kept so you can go back, and it takes about 600 MB.</p>
+<h2>Something else</h2>
+<p><a href="https://github.com/svalbard211-source/fm27-smooth/issues/new/choose">Write to me on GitHub</a></p>
+</div>
+<footer><div class="in"><span>Not affiliated with Sports Interactive or SEGA. Written mostly with Claude.</span><a href="#help">Help</a><a href="https://github.com/svalbard211-source/fm27-smooth">Source code</a></div></footer>
+<script>{
+const L=13,N=10,S=L/N,W=105,H=68,tau=Math.PI*2; // seconds per loop, passes per loop, pitch in metres
+const base=[[4,34],[22,10],[18,26],[18,42],[22,58],[38,22],[35,36],[40,50],[58,12],[62,34],[58,56]];
+const nums=[1,2,5,6,3,8,4,10,7,9,11];
+const men=[...base.map((p,i)=>({x:p[0]+8,y:p[1],n:nums[i],a:1,i})),...base.map((p,i)=>({x:W-p[0]-8,y:H-p[1],n:nums[i],a:0,i:i+11}))];
+men[0].x=5;men[11].x=W-5;
+const focus=t=>{const u=t/L*tau;return[52+30*Math.sin(u),34+21*Math.sin(2*u+.7)]};
+const at=(m,t)=>{const u=t/L*tau,[fx,fy]=focus(t-.5),k=m.i%11?1:.12;
+  let x=m.x+k*((fx-52)*.55+2.5*Math.sin(3*u+m.i*1.7)),y=m.y+k*((fy-34)*.3+2.5*Math.sin(2*u+m.i*2.3));
+  const d=Math.hypot(fx-x,fy-y),g=k*.4*Math.exp(-d*d/160);return[x+(fx-x)*g,y+(fy-y)*g]};
+const holders=[];
+for(let k=0;k<N;k++){const[fx,fy]=focus(k*S);
+  holders.push(men.slice(1,11).filter(m=>m!==holders[k-1]&&(k<N-1||m!==holders[0])).sort((a,b)=>{const d=m=>{const p=at(m,k*S);return Math.hypot(p[0]-fx,p[1]-fy)};return d(a)-d(b)})[0])}
+const ball=t=>{t=(t%L+L)%L;const k=Math.floor(t/S),r=t-k*S,hold=.75,m=holders[k];
+  if(r<hold){const p=at(m,t);return[p[0]+1.5,p[1]+.6]}
+  const p=at(m,k*S+hold),q=at(holders[(k+1)%N],(k+1)*S),f=(r-hold)/(S-hold);
+  return[p[0]+1.5+(q[0]-p[0])*f,p[1]+.6+(q[1]-p[1])*f]};
+const V=[...document.querySelectorAll('canvas')].map(c=>({c,g:c.getContext('2d')}));let w,h,s;
+const size=()=>{const d=devicePixelRatio||1;for(const v of V){w=v.c.clientWidth;h=v.c.clientHeight;v.c.width=w*d;v.c.height=h*d;v.g.setTransform(d,0,0,d,0,0)}s=Math.max(w/46,h/34)};
+// the camera follows the ball, like in the game
+const view=(g,t)=>{const[fx,fy]=focus(t-.25),vw=w/s,vh=h/s,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const cx=lim(fx-vw/2,-5,W+5-vw),low=38/s,cy=lim(fy-(vh-low)/2,-5,H+5-vh+low),X=x=>(x-cx)*s,Y=y=>(y-cy)*s;
+  g.fillStyle='#3d8a4b';g.fillRect(0,0,w,h);g.fillStyle='#439352';for(let i=-2;i<16;i+=2)g.fillRect(X(i*7.5),0,7.5*s,h);
+  g.strokeStyle='#ffffffb8';g.lineWidth=Math.max(1.5,s*.16);const R=(x,y,a,b)=>g.strokeRect(X(x),Y(y),a*s,b*s);
+  R(0,0,W,H);R(0,13.8,16.5,40.4);R(88.5,13.8,16.5,40.4);R(0,24.8,5.5,18.4);R(99.5,24.8,5.5,18.4);R(-2,30.3,2,7.4);R(105,30.3,2,7.4);
+  const A=(x,a,b)=>{g.beginPath();g.arc(X(x),Y(34),9.15*s,a,b);g.stroke()};A(52.5,0,tau);A(11,-.925,.925);A(94,Math.PI-.925,Math.PI+.925);
+  g.beginPath();g.moveTo(X(52.5),Y(0));g.lineTo(X(52.5),Y(H));g.stroke();
+  const r=s*1.3;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${r*1.15}px "PT Sans",sans-serif`;
+  men.map(m=>[m,at(m,t)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([m,p])=>{const x=X(p[0]),y=Y(p[1]);
+    g.fillStyle='#1b4a2766';g.beginPath();g.ellipse(x+r*.2,y+r*.45,r,r*.8,0,0,tau);g.fill();
+    g.fillStyle=m.a?'#fff':'#a3262e';g.beginPath();g.arc(x,y,r,0,tau);g.fill();
+    g.fillStyle=m.a?'#18211a':'#fff';g.fillText(m.n,x,y+r*.06)});
+  const b=ball(t),x=X(b[0]),y=Y(b[1]);g.fillStyle='#ffd93b';g.strokeStyle='#18211a';g.lineWidth=1.2;g.beginPath();g.arc(x,y,r*.42,0,tau);g.fill();g.stroke()};
+const draw=t=>{view(V[0].g,Math.floor(t*10)/10);view(V[1].g,t)};
+size();const ro=new ResizeObserver(()=>{if(V[0].c.clientWidth&&(V[0].c.clientWidth!==w||V[0].c.clientHeight!==h)){size();draw(T)}});ro.observe(V[0].c);
+let T=2,last=0;draw(T);
+const step=n=>{if(last)T+=Math.min(.1,(n-last)/1000);last=n;draw(T);requestAnimationFrame(step)};
+const btn=document.getElementById('play');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){btn.hidden=false;btn.addEventListener('click',()=>{btn.hidden=true;requestAnimationFrame(step)})}else requestAnimationFrame(step);
+document.fonts?.ready.then(()=>draw(T));
+const route=()=>{const on=location.hash==='#help';document.getElementById('help').hidden=!on;document.getElementById('home').hidden=on;scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+}</script></body></html>
