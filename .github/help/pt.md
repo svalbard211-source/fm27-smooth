@@ -1,5 +1,7 @@
 # Ajuda
 
+Quando o jogo for atualizado, abra `Install` de novo. Para remover o mod, feche o jogo e abra `Uninstall`.
+
 O mod guarda uma cópia dos arquivos originais, que ocupa uns 600 MB. Em 4K ele pode baixar a resolução do 3D para ganhar velocidade. Você pode aumentá-la com Render Scale nas preferências do jogo.
 
 O Windows pode mostrar um aviso porque os scripts não são assinados. Se o antivírus der o nome de uma ameaça real, pare aí e [me avise](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

@@ -1,5 +1,7 @@
 # Bantuan
 
+Kalau gamenya diperbarui, buka `Install` lagi. Untuk menghapus mod, tutup game lalu buka `Uninstall`.
+
 Mod ini menyimpan salinan file asli yang memakan sekitar 600 MB. Di 4K, mod ini bisa menurunkan resolusi 3D supaya lebih cepat. Kamu bisa menaikkannya lewat Render Scale di preferensi game.
 
 Windows mungkin menampilkan peringatan karena skripnya tidak ditandatangani. Kalau antivirus menyebut nama ancaman yang nyata, berhenti di situ dan [beri tahu saya](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

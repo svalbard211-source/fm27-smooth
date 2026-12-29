@@ -1,5 +1,7 @@
 # Hjælp
 
+Når spillet er blevet opdateret, åbner du `Install` igen. Vil du fjerne modden, så luk spillet og åbn `Uninstall`.
+
 Modden gemmer en kopi af de originale filer, som fylder cirka 600 MB. I 4K kan den sænke opløsningen på 3D-grafikken for at blive hurtigere. Du kan hæve den med Render Scale i spillets indstillinger.
 
 Windows viser måske en advarsel, fordi scriptene ikke er signerede. Hvis dit antivirusprogram nævner en konkret trussel, så stop dér og [sig det til mig](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

@@ -1,5 +1,7 @@
 # Ohje
 
+Kun peli on päivittynyt, avaa `Install` uudelleen. Jos haluat poistaa modin, sulje peli ja avaa `Uninstall`.
+
 Modi säilyttää alkuperäisistä tiedostoista kopion, joka vie noin 600 Mt. 4K:ssa se voi laskea 3D-grafiikan tarkkuutta nopeuden vuoksi. Voit nostaa sitä pelin asetuksista kohdasta Render Scale.
 
 Windows voi näyttää varoituksen, koska skriptejä ei ole allekirjoitettu. Jos virustorjunta nimeää oikean uhan, lopeta siihen ja [kerro minulle](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

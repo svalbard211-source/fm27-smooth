@@ -1,38 +1,19 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-[Windows için indir](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth-Windows.zip) · [Mac için indir](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth-Mac.zip)
+İndir (yakında) · [Diğer diller](README.md)
 
-<details>
-<summary>Diğer diller</summary>
-<br>
+FM27 Smooth, Football Manager 27 için bir performans modu. Maçların daha hızlı çalışması için 3D grafikleri (ışıklar, gölgeler) sadeleştiriyor.
 
-<a href="../../README.md">English</a> · <a href="id.md">Bahasa Indonesia</a> · <a href="da.md">Dansk</a> · <a href="de.md">Deutsch</a> · <a href="es.md">Español</a> · <a href="fr.md">Français</a> · <a href="it.md">Italiano</a> · <a href="hu.md">Magyar</a> · <a href="nl.md">Nederlands</a> · <a href="no.md">Norsk</a> · <a href="pl.md">Polski</a> · <a href="pt.md">Português</a> · <a href="ro.md">Română</a> · <a href="fi.md">Suomi</a> · <a href="sv.md">Svenska</a> · <a href="el.md">Ελληνικά</a> · <a href="ru.md">Русский</a> · <a href="ja.md">日本語</a> · <a href="zh.md">简体中文</a> · <a href="ko.md">한국어</a>
-
-</details>
-
-FM27 Smooth, Football Manager 27 için bir performans modu. 3D maçlardaki ışıkları, gölgeleri ve bazı ayrıntıları sadeleştirerek maçların daha hızlı çalışmasını sağlıyor.
-
-Şimdiye kadar sadece gerçek bir ekran kartı olmayan mini bilgisayarımda denedim (Radeon 780M).
-
-| | Önce | Sonra |
-| --- | --- | --- |
-| 4K | 10 fps | 160 fps |
-| 1080p | 58 fps | 164 fps |
-
-Maçlar biraz daha kötü görünüyor, özellikle tribünler. 4K'da görüntü daha az net, çünkü yarı çözünürlükte hesaplanıyor. İyi bir ekran kartıyla kayıp daha az. Başka bir bilgisayarda denersen [nasıl gittiğini yaz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Harici ekran kartı olmayan bir mini bilgisayarda denedim ve 4K maçlar 10 fps'den yaklaşık 160 fps'ye çıktı. 3D daha küçük hesaplanıp sonra büyütüldüğü için görüntü biraz daha az net.
 
 ## Kurulum
 
-1. Oyunu kapat
-2. Zip dosyasını çıkar ve `Turn on` dosyasını aç
+1. Zip dosyasını indir ve çıkar
+2. Oyunun kapalı olduğundan emin ol
+3. Çıkardığın klasördeki `Install` dosyasını aç (Mac'te `Mac` klasöründe) ve kurulduğunu söyleyene kadar birkaç dakika bekle
 
-Birkaç dakika sürüyor ve orijinal dosyaların kopyası için yaklaşık 600 MB yer istiyor. Geri almak için oyunu kapat ve `Turn off` dosyasını aç. Oyun güncellenince `Turn on` dosyasını yeniden aç.
+## Oyunda
 
-## Bilmen gerekenler
+Oyunun tercihlerini aç ve Graphics Quality ayarını bul. `Custom` akıcı sürüm, `High` ise orijinal görüntü. Oyunu yeniden başlatmadan, maç sırasında ikisi arasında geçiş yapabilirsin.
 
-- Resmi değil ve oyunun dosyalarını değiştiriyor (kayıtlarını değil). Oyunun lisansı buna izin vermeyebilir.
-- Stadyumları veya seyircileri değiştiren başka modlarla çakışabilir.
-- Betikler imzalı olmadığı için Windows uyarı gösterebilir. Antivirüsün gerçek bir tehdit adı verirse orada dur ve [bana yaz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
-- Mac sürümünü henüz kimse oyunla denemedi. [Python](https://www.python.org/downloads/) gerekiyor ve Gizlilik ve Güvenlik bölümünden izin verene kadar macOS muhtemelen engelleyecek.
-
-Büyük bölümü Claude ile yazıldı. Sports Interactive veya SEGA ile bağlantısı yok.
+Bir şey çalışmazsa [yardım sayfasına](../help/tr.md) bak. Bana [geri bildirim de gönderebilirsin](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

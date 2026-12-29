@@ -1,5 +1,7 @@
 # Hulp
 
+Na een update van het spel open je `Install` opnieuw. Wil je de mod verwijderen, sluit dan het spel en open `Uninstall`.
+
 De mod bewaart een kopie van de originele bestanden, die ongeveer 600 MB inneemt. In 4K kan hij de resolutie van de 3D verlagen om sneller te zijn. Je kunt die verhogen met Render Scale in de voorkeuren van het spel.
 
 Windows kan een waarschuwing tonen omdat de scripts niet ondertekend zijn. Noemt je virusscanner een echte bedreiging, stop dan en [laat het me weten](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
