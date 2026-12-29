@@ -10,7 +10,7 @@ namespace FM27Smooth;
 /// <summary>Adds the FM27 Smooth lines just above Graphics Quality, on both settings pages of the game.</summary>
 internal static class Button
 {
-    private const string Name = "FM27Smooth", Second = "FM27SmoothSharper";
+    private const string Name = "FM27Smooth", Second = "FM27SmoothSharper", Third = "FM27SmoothFps";
     private static bool _listening;
     private static float _clicked;
     private static readonly List<Func<bool>> Lines = new();
@@ -26,6 +26,7 @@ internal static class Button
         {
             var root = document.name == "MainUIDocument" ? document.rootVisualElement : null;
             if (root == null) continue;
+            Counter.Root = root;
             if (!_listening)
             {
                 _listening = true;
@@ -53,9 +54,11 @@ internal static class Button
         Line(parent, before, 4, Name, "FM27 Smooth", !described ? null : Made.Outdated
             ? "The game was updated: close it and open Install again."
             : "Makes 3D matches smoother, at any Graphics Quality.", Plugin.On, () => true);
-        Line(parent, before, space, Second, "Sharper Image", !described ? null
+        Line(parent, before, 4, Second, "Sharper Image", !described ? null
             : "More detail, about a quarter fewer frames per second.", Plugin.Sharper,
             () => Plugin.On.Value && ImageSize.CanBeSharper(Look.Level));
+        Line(parent, before, space, Third, "FPS Counter", !described ? null
+            : "Shows the frames per second in a corner of the screen.", Plugin.Counter, () => true);
         Plugin.Logger.LogInfo("Switches added next to " + before.name);
     }
 
@@ -73,6 +76,8 @@ internal static class Button
         var title = new Label(text);
         title.AddToClassList("heading-xsmall-14px");
         title.AddToClassList("global-text-primary");
+        // The Quick page has little room left: no space around the words.
+        title.style.marginTop = title.style.marginBottom = title.style.paddingTop = title.style.paddingBottom = 0;
         texts.Add(title);
         if (description != null)
         {
@@ -90,6 +95,7 @@ internal static class Button
         state.AddToClassList("global-text-primary");
         state.style.fontSize = 12;
         state.style.marginRight = 4;
+        state.style.marginTop = state.style.marginBottom = state.style.paddingTop = state.style.paddingBottom = 0;
         // Same shape and colours as the game's own switches.
         var track = new VisualElement();
         track.style.width = 32; track.style.height = 16; track.style.paddingLeft = 3; track.style.paddingRight = 3;

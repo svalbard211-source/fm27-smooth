@@ -12,7 +12,7 @@ public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
     internal static string Folder;
-    internal static ConfigEntry<bool> On, Sharper;
+    internal static ConfigEntry<bool> On, Sharper, Counter;
     internal static ConfigEntry<float> Scale, CardSpeed;
 
     public override void Load()
@@ -21,6 +21,7 @@ public sealed class Plugin : BasePlugin
         Folder = System.IO.Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
         On = Config.Bind("General", "On", true, "The FM27 Smooth switch of the game's graphics settings.");
         Sharper = Config.Bind("General", "Sharper", false, "The Sharper image switch: about a quarter fewer frames, a more detailed match.");
+        Counter = Config.Bind("General", "Counter", false, "The FPS Counter switch.");
         Scale = Config.Bind("General", "RenderScale", 0f, "3D resolution while it is on, 0.4 to 1. 0: chosen for this graphics card and screen.");
         CardSpeed = Config.Bind("General", "CardSpeed", 1f, "Speed of the graphics card, 1 being a Radeon 780M. Written by Install.");
         Changes.Watch();
@@ -44,6 +45,7 @@ public sealed class Driver : MonoBehaviour
         if (Changes.Happened) { Changes.Happened = false; _nextLook = now; Programs.Again(); Scene.Again(); }
         if (now >= _nextLook) { _nextLook = now + 1f; Try(Look.Refresh); }
         Try(Each);
+        Try(FM27Smooth.Counter.Frame);
     }
 
     private static readonly Action Each = () =>
