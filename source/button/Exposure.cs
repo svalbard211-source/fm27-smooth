@@ -17,7 +17,7 @@ internal static class Exposure
 {
     private const int Width = 128, Height = 64;
     private const float Every = 0.2f;
-    private const float Fit = 0.98f; // our average, on a small copy, compared with the game's own
+    private const float InSun = 1.09f; // the lighter stands reflect more sun: without this the pitch is darker than in the game
 
     private static GameObject _object;
     private static VolumeProfile _profile;
@@ -104,13 +104,14 @@ internal static class Exposure
         {
             float light = 0.299f * (float)p[0] + 0.587f * (float)p[1] + 0.114f * (float)p[2];
             if (!(light > 1e-4f) || light > 1e4f) continue;
-            sum += Math.Log(light);
+            sum += Math.Log(1 + light); // the game's own average, not a plain one
             count++;
         }
         if (count < Width * Height / 10) return; // nothing drawn yet
         var game = Settings();
         if (game == null || !game.eyeAdaptation.value) { _wanted = 1; return; }
-        _wanted = Mathf.Clamp(game.eyeAdaptationMiddleGray.value * Fit / (float)Math.Exp(sum / count),
+        float middle = game.eyeAdaptationMiddleGray.value * (Sun.Shines ? InSun : 1);
+        _wanted = Mathf.Clamp(middle / (float)(Math.Exp(sum / count) - 1),
             game.eyeAdaptationMinExposure.value, game.eyeAdaptationMaxExposure.value);
     }
 
