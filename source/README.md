@@ -37,9 +37,11 @@ Waits, with FM27 Smooth on and off:
 
 | Wait | Off | On |
 | --- | --- | --- |
-| From starting the game to its menu | 61 s (1 try) | 30 and 47 s (the second after a few hours off) |
+| From starting the game to its menu | 59 to 61 s (3 tries) | 30 to 31 s (3 tries) |
 | Cards after Continue, 14 days, small save | 24.2 s (3 tries) | 8.1 s (3 tries) |
 | Cards after Continue, 7 days, large save | 14.0 s (2 tries) | 7.2 s (2 tries) |
+
+A fourth start with it on, after the PC had been idle for hours, took 47 s: Windows needed 16 s more before the mod was even loaded. The videos themselves took 11 s instead of 39, as in the other tries.
 
 ## Where to look
 

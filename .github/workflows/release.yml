@@ -18,7 +18,7 @@ jobs:
         with:
           name: downloads
           path: dist
-      - name: Record publicly that these files were built here, from this code
+      - name: Record publicly that the zip was put together here (the switch, FM27Smooth.dll, is compiled beforehand)
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@v3
         with:
