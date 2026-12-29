@@ -6,6 +6,8 @@ FM27 Smooth — мод для повышения производительно�
 
 Я проверил его на мини-ПК без отдельной видеокарты: матчи в 4K ускорились с 10 примерно до 160 fps, а картинка стала чуть менее чёткой, потому что 3D считается в меньшем размере и потом увеличивается.
 
+[![FM27 Smooth, video](../video.jpg)](https://svalbard211-source.github.io/fm27-smooth/fm27-smooth.mp4)
+
 ## Установка
 
 1. [Скачай zip](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) и распакуй его

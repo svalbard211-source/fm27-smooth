@@ -6,6 +6,8 @@
 
 Το έχω δοκιμάσει σε ένα mini PC χωρίς ξεχωριστή κάρτα γραφικών, και οι αγώνες σε 4K πήγαν από 10 σε περίπου 160 fps, με λίγο λιγότερο καθαρή εικόνα επειδή τα 3D γραφικά υπολογίζονται μικρότερα και μετά μεγεθύνονται.
 
+[![FM27 Smooth, video](../video.jpg)](https://svalbard211-source.github.io/fm27-smooth/fm27-smooth.mp4)
+
 ## Εγκατάσταση
 
 1. [Κατέβασε το zip](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) και αποσυμπίεσέ το

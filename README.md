@@ -6,6 +6,8 @@ FM27 Smooth is a performance mod for Football Manager 27. It simplifies the 3D (
 
 I've tested it on a mini PC without a dedicated graphics card, and 4K matches went from 10 to about 160 fps, with a slightly softer picture because the 3D is rendered smaller and then enlarged.
 
+[![FM27 Smooth, video](.github/video.jpg)](https://svalbard211-source.github.io/fm27-smooth/fm27-smooth.mp4)
+
 ## Install
 
 1. [Download the zip](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) and extract it
