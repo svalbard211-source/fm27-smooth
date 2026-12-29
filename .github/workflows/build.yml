@@ -26,7 +26,7 @@ jobs:
           if (Compare-Object (Get-Content first.txt) (Get-Content dist/SHA256SUMS.txt)) { throw "builds differ" }
       - name: Every Windows program inside must be signed by the Python Software Foundation or Microsoft
         run: |
-          Expand-Archive dist/FM27-Smooth-Windows.zip check
+          Expand-Archive dist/FM27-Smooth.zip check
           $files = Get-ChildItem check -Recurse -Include *.exe,*.dll,*.pyd
           if ($files.Count -lt 5) { throw "files missing" }
           foreach ($f in $files) {
@@ -47,7 +47,7 @@ jobs:
       - name: Without the game, it must stop with a clear message
         shell: bash
         run: |
-          for name in "Turn on" "Turn off"; do
+          for name in "Install" "Uninstall"; do
             "./check/FM27 Smooth/$name.bat" > output.txt 2>&1 < /dev/null || true
             cat output.txt
             grep -q "Game not found" output.txt
@@ -65,9 +65,9 @@ jobs:
           name: downloads
       - run: |
           shasum -a 256 -c SHA256SUMS.txt
-          unzip -q FM27-Smooth-Mac.zip
-          for name in "Turn on" "Turn off"; do
-            "./FM27 Smooth/$name.command" > output.txt 2>&1 < /dev/null || true
+          unzip -q FM27-Smooth.zip
+          for name in "Install" "Uninstall"; do
+            "./FM27 Smooth/Mac/$name.command" > output.txt 2>&1 < /dev/null || true
             cat output.txt
             grep -q "Game not found" output.txt
           done

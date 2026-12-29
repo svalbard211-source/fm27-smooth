@@ -66,8 +66,8 @@ def _apply(store, profile, scale, extra):
     store.save(profile=profile, extra=extra)
     for name, value in wanted.items():
         system.set_preference(store.game, name, value)
-    say("On: profile %s, 3D scale %d%%." % (profile, round(scale * 100)),
-        "Activé : profil %s, calcul 3D à %d %%." % (profile, round(scale * 100)))
+    say("Installed: profile %s, 3D scale %d%%." % (profile, round(scale * 100)),
+        "Installé : profil %s, calcul 3D à %d %%." % (profile, round(scale * 100)))
 
 
 def _image_size(store, width, height):
@@ -92,9 +92,9 @@ def turn_on(args):
         fastest = system.fastest_rate()
         if fastest > rate + 1:  # 59 and 60 Hz are the same
             say("  This screen can go up to %d Hz: Windows Settings > System > Display > Advanced display. "
-                "Then turn this on again." % fastest,
+                "Then open Install again." % fastest,
                 "  Cet écran peut monter à %d Hz : Paramètres Windows > Système > Affichage > Affichage avancé. "
-                "Ensuite, active de nouveau." % fastest)
+                "Ensuite, rouvre Install." % fastest)
         chosen = tuning.choose(rate, tuning.speed_of(card, memory), width, height)
         profile, scale = profile or chosen[0], scale or chosen[1]
     _apply(store, profile, scale, extra)
@@ -109,7 +109,7 @@ def turn_off(args):
     for name, value in store.state.pop("preferences", {}).items():
         system.set_preference(store.game, name, value)
     store.save()
-    say("Off: the original game files are back.", "Désactivé : les fichiers d'origine du jeu sont remis.")
+    say("Uninstalled: the original game files are back.", "Désinstallé : les fichiers d'origine du jeu sont remis.")
 
 
 def status(args):

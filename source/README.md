@@ -13,7 +13,7 @@ All measured on one PC (Radeon 780M, Ryzen 7 8845HS, 160 Hz), same replay of a n
 
 ## Command line
 
-`Turn on` and `Turn off` just run the commands `on` and `off`. For more control, open a terminal in the extracted folder, go to `app`, and use `..\python\python run.py` (Windows) or `python3 run.py` (Mac):
+`Install` and `Uninstall` just run the commands `on` and `off`. For more control, open a terminal in the extracted folder, go to `app`, and use `..\python\python run.py` (Windows) or `python3 run.py` (Mac):
 
 ```
 run.py on                               chosen for this computer

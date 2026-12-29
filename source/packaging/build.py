@@ -1,4 +1,4 @@
-"""Build the two downloads from the source folder. The same sources always give the same files.
+"""Build the download from the source folder. The same sources always give the same file.
 
     python packaging/build.py python-3.14.x-embed-amd64.zip
 
@@ -42,23 +42,19 @@ def write(target, folder, files):
 def scripts(extension, newline):
     """The two files to double-click. They only differ by the command they give."""
     lines = (HERE / ("start" + extension)).read_text("utf8").splitlines()
-    for name, command in (("Turn on", "on"), ("Turn off", "off")):
+    for name, command in (("Install", "on"), ("Uninstall", "off")):
         yield name + extension, newline.join([*lines, ""]).replace("COMMAND", command).encode()
 
 
 def main(embedded):
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
-    downloads = {
-        "FM27-Smooth-Windows.zip": [*scripts(".bat", "\r\n"), *app_files(), *python_files(embedded)],
-        "FM27-Smooth-Mac.zip": [*scripts(".command", "\n"), *app_files()],
-    }
-    sums = []
-    for name, files in downloads.items():
-        write(dist / name, "FM27 Smooth", files)
-        sums.append("%s  %s\n" % (hashlib.sha256((dist / name).read_bytes()).hexdigest(), name))
-    (dist / "SHA256SUMS.txt").write_bytes("".join(sums).encode())
-    print("".join(sums), end="")
+    name = "FM27-Smooth.zip"
+    mac = [("Mac/" + file, data) for file, data in scripts(".command", "\n")]
+    write(dist / name, "FM27 Smooth", [*scripts(".bat", "\r\n"), *mac, *app_files(), *python_files(embedded)])
+    line = "%s  %s\n" % (hashlib.sha256((dist / name).read_bytes()).hexdigest(), name)
+    (dist / "SHA256SUMS.txt").write_bytes(line.encode())
+    print(line, end="")
 
 
 if __name__ == "__main__":
