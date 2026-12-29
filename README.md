@@ -2,7 +2,7 @@
 
 This branch holds only the website. The mod itself is on `main`.
 
-`index.html` is the whole site: text, style, logo and animation. The help page is in the same file, in `<div id="help">`. Push a change to this branch and GitHub Pages puts it online within a few minutes, at https://svalbard211-source.github.io/fm27-smooth/
+`index.html` is the whole site: text, style, logo and animation. The help page is in the same file, in `<div id="help">`. `fm27-smooth.mp4` is the video opened from the README of `main`. Push a change to this branch and GitHub Pages puts it online within a few minutes, at https://svalbard211-source.github.io/fm27-smooth/
 
 ## For the AI that edits it next
 
