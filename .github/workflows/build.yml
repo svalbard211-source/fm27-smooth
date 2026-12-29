@@ -10,6 +10,7 @@ jobs:
     defaults:
       run:
         shell: pwsh
+        working-directory: source
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -54,7 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: downloads
-          path: dist/
+          path: source/dist/
   mac:
     needs: build
     runs-on: macos-latest

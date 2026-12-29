@@ -1,44 +1,38 @@
-<p align="center"><img src="docs/banner.jpg" alt="FM27 Smooth"></p>
+<p align="center"><img src=".github/banner.jpg" alt="FM27 Smooth"></p>
 
-[Download](../../releases/latest) · [Version française](README.fr.md) · [Technical details](docs/DETAILS.md)
+[Download for Windows](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth-Windows.zip) · [Download for Mac](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth-Mac.zip)
 
-FM27 Smooth makes 3D matches run faster in Football Manager 27. It's a small script that edits the game's graphics files so your PC has less to draw during a match. It picks the settings for your graphics card and screen, and it can put the original files back.
+<details>
+<summary>Other languages</summary>
+<br>
 
-I've only measured it on one PC so far, a mini PC with no real graphics card (Radeon 780M, Ryzen 7 8845HS, 160 Hz screen). Same night match replayed each time, full stands, no generated frames:
+<a href=".github/languages/id.md">Bahasa Indonesia</a> · <a href=".github/languages/da.md">Dansk</a> · <a href=".github/languages/de.md">Deutsch</a> · <a href=".github/languages/es.md">Español</a> · <a href=".github/languages/fr.md">Français</a> · <a href=".github/languages/it.md">Italiano</a> · <a href=".github/languages/hu.md">Magyar</a> · <a href=".github/languages/nl.md">Nederlands</a> · <a href=".github/languages/no.md">Norsk</a> · <a href=".github/languages/pl.md">Polski</a> · <a href=".github/languages/pt.md">Português</a> · <a href=".github/languages/ro.md">Română</a> · <a href=".github/languages/fi.md">Suomi</a> · <a href=".github/languages/sv.md">Svenska</a> · <a href=".github/languages/tr.md">Türkçe</a> · <a href=".github/languages/el.md">Ελληνικά</a> · <a href=".github/languages/ru.md">Русский</a> · <a href=".github/languages/ja.md">日本語</a> · <a href=".github/languages/zh.md">简体中文</a> · <a href=".github/languages/ko.md">한국어</a>
+
+</details>
+
+FM27 Smooth is a performance mod for Football Manager 27. It simplifies the lighting, the shadows and some of the detail in 3D matches so they run faster.
+
+So far I've only tested it on my mini PC, which has no real graphics card (Radeon 780M).
 
 | | Before | After |
 | --- | --- | --- |
-| 4K | 10 fps (High) | about 160 fps |
-| 1080p | 58 fps (Custom, already lowered) | 164 fps |
+| 4K | 10 fps | 160 fps |
+| 1080p | 58 fps | 164 fps |
 
-In 4K the match is drawn at half resolution and then enlarged, which is a big part of the gain. In 1080p it stays at full resolution.
+Matches look a bit worse with it, mostly the stands, and in 4K the image is less sharp because it's rendered at half resolution. You lose less with a good graphics card. If you try it on another PC, [tell me how it goes](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
-The image does take a hit. On a slow card like this one the stands are flatter and brighter, edges are rougher (look at the stairs), and in 4K the text on the ad boards gets blurry. Faster cards keep more of the original look. If you try it, [tell me what you get](../../issues/new/choose), I'd like numbers from other PCs.
+## Install
 
-## Install on Windows
+1. Close the game
+2. Extract the zip and open `Turn on`
 
-1. Close the game.
-2. Download `FM27-Smooth-Windows.zip` from the [latest release](../../releases/latest) and extract it.
-3. Open `Turn on` in the extracted folder and wait a few minutes.
+It takes a few minutes, and about 600 MB for a copy of the original files. To go back, close the game and open `Turn off`. When the game gets an update, open `Turn on` again.
 
-You'll need about 600 MB of disk space, because it keeps a copy of the original files.
+## Good to know
 
-To remove it, close the game and open `Turn off`. If you've lost the folder, "Verify integrity of game files" in Steam does the same for the game files.
+- It's not official and it changes the game's files (not your saves). The game's license may not allow that.
+- It can clash with other mods that change stadiums or the crowd.
+- Windows may show a warning because the scripts aren't signed. If your antivirus names an actual threat, stop there and [tell me](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+- Nobody has tried the Mac version with the game yet. It needs [Python](https://www.python.org/downloads/), and macOS will probably block it until you allow it in Privacy & Security.
 
-If you want a sharper image or a bit more speed, change Render Scale in the game's preferences. After a game update, run `Turn on` again.
-
-## Mac
-
-There is a Mac version but nobody has tried it with the game yet, so expect surprises. You need [Python](https://www.python.org/downloads/), then it works the same way with `FM27-Smooth-Mac.zip`. macOS will probably block it the first time: go to System Settings > Privacy & Security > Open Anyway. The gain should be smaller than on Windows.
-
-## Before you install
-
-- It's unofficial and it modifies the game's files, which the license agreement may not allow. That's your call.
-- It doesn't touch your saves, tactics or match results.
-- It won't mix with mods that replace the same files, like some stadium or crowd packs. If it finds a file it doesn't recognise, it stops and leaves the game alone.
-- Windows may warn you because the scripts aren't signed. They're plain Python, so you can read them, and the zip is built by GitHub from this code. If your antivirus names an actual threat, don't ignore it, [open an issue](../../issues/new/choose).
-- It was made for the Steam version. Epic should work too but I haven't tried.
-
-Most of the code was written with Claude, an AI, and tested on copies of the real game files.
-
-MIT license. Not affiliated with Sports Interactive or SEGA.
+Written mostly with Claude. Not affiliated with Sports Interactive or SEGA.

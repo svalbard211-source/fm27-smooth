@@ -1,4 +1,15 @@
-# Details
+# How it works, tests and measurements
+
+All measured on one PC (Radeon 780M, Ryzen 7 8845HS, 160 Hz), same replay of a night match, full stands, no generated frames.
+
+| Output | Settings | 3D scale | fps |
+| --- | --- | --- | --- |
+| 4K | original game, High | 100% | 10 |
+| 4K | `fast` (chosen by itself) | 50% | 158-160 |
+| 1080p | original game, Custom already lowered | 100% | 58 |
+| 1080p | `fast` (chosen by itself) | 100% | 164 |
+| 1080p | `balanced` | 100% | 150 |
+| 1080p | `quality` | 100% | 66 |
 
 ## Command line
 
@@ -15,7 +26,7 @@ run.py off
 
 `--game "D:\...\Football Manager 27"` goes before the command, if the game is not found.
 
-From a copy of this repository, `python -m fm27smooth` does the same with Python 3.9 or later. Nothing else has to be installed.
+From this `source` folder, `python -m fm27smooth` does the same with Python 3.9 or later. Nothing else has to be installed.
 
 ## How it chooses
 
@@ -43,7 +54,7 @@ I changed one thing at a time on the test PC (Radeon 780M, 4K, 3D scale 50%, nig
 
 Things that didn't work: forcing depth priming (the crowd disappears), removing trees and buildings (the match crashes), turning off the lighting mode (black image). Fewer triangles in the crowd changed almost nothing.
 
-## How it works
+## What it changes in the files
 
 - Values are changed in place in the game's own files, for the Custom quality level where the setting belongs to a level. The crowd, pitch and floodlight changes apply to every level.
 - Fields are found by name through Unity's type trees. The two files without names are checked against the original values. Anything unexpected stops the install before the first write.

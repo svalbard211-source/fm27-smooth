@@ -1,4 +1,4 @@
-"""Build the two downloads from this folder. The same sources always give the same files.
+"""Build the two downloads from the source folder. The same sources always give the same files.
 
     python packaging/build.py python-3.14.x-embed-amd64.zip
 
@@ -20,7 +20,7 @@ def app_files():
     for p in sorted((ROOT / "fm27smooth").rglob("*")):
         if p.suffix in (".py", ".json"):
             yield "app/" + p.relative_to(ROOT).as_posix(), p.read_bytes()
-    yield "LICENSE.txt", (ROOT / "LICENSE").read_bytes()
+    yield "LICENSE.txt", (ROOT.parent / "LICENSE").read_bytes()
 
 
 def python_files(embedded):
