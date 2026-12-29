@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -c Release -p:GameDir="...\Football Manager 27"
+       The game must have been started once with BepInEx, which writes BepInEx\interop. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>FM27Smooth</AssemblyName>
+    <RootNamespace>FM27Smooth</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <DebugType>none</DebugType>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27</GameDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup><Reference><Private>false</Private></Reference></ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="$(GameDir)/BepInEx/core/BepInEx.Core.dll" />
+    <Reference Include="$(GameDir)/BepInEx/core/BepInEx.Unity.IL2CPP.dll" />
+    <Reference Include="$(GameDir)/BepInEx/core/Il2CppInterop.Runtime.dll" />
+    <Reference Include="$(GameDir)/BepInEx/core/Il2CppInterop.Common.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Il2Cppmscorlib.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/UnityEngine*.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Unity.RenderPipelines*.dll" />
+  </ItemGroup>
+</Project>
