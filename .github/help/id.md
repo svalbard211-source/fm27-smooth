@@ -6,7 +6,7 @@ Setelah game diperbarui, buka `Install` lagi. Untuk menghapus mod, tutup game la
 
 Install menambahkan mod dan BepInEx, program yang memuatnya, ke folder game. Kalau kamu sudah punya BepInEx, punyamu tetap dipakai. File game dan save kamu tidak diubah.
 
-Mod memilih resolusi 3D sesuai kartu grafis dan layarmu, lalu memperbesar gambarnya. Di level `Custom`, kamu bisa mengaturnya sendiri dengan Render Scale. Di PC saya dengan 4K, 10 fps adalah game asli di High, dan 160 dengan 3D yang dihitung dalam 1080p.
+Mod memilih resolusi 3D sesuai kartu grafis dan layarmu, menyesuaikannya sedikit selama pertandingan, lalu memperbesar gambarnya. Di level `Custom`, mod memakai Render Scale milikmu. Di PC saya dengan 4K, High berjalan di 8 sampai 10 fps dengan game asli dan 140 sampai 160 dengan mod, dengan 3D yang dihitung sedikit di bawah 1080p. Sharper Image tidak muncul di `Custom`, atau saat 3D sudah memakai resolusi penuh.
 
 Windows mungkin menampilkan peringatan karena mod ini tidak ditandatangani, dan sebagian antivirus tidak suka BepInEx karena memuat kode ke dalam game. Kalau antivirusmu menyebut nama ancaman yang nyata, berhenti di situ dan [beri tahu saya](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

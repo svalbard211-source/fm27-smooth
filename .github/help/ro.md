@@ -6,7 +6,7 @@ După o actualizare a jocului, deschide din nou `Install`. Ca să scoți modul, 
 
 Install adaugă în folderul jocului modul și BepInEx, programul care îl încarcă. Dacă ai deja BepInEx, îl păstrează pe al tău. Fișierele jocului și salvările tale nu sunt modificate.
 
-Modul alege rezoluția graficii 3D după placa video și ecranul tău, apoi mărește imaginea. La nivelul `Custom` o poți regla chiar tu cu Render Scale. Pe PC-ul meu în 4K, 10 fps e jocul original în High, iar 160 e cu grafica 3D calculată în 1080p.
+Modul alege rezoluția graficii 3D după placa video și ecranul tău, o ajustează puțin în timpul meciului, apoi mărește imaginea. La nivelul `Custom` folosește Render Scale-ul tău. Pe PC-ul meu în 4K, High merge la 8-10 fps cu jocul original și la 140-160 cu modul, cu grafica 3D calculată puțin sub 1080p. Sharper Image nu apare în `Custom` și nici când grafica 3D e deja la rezoluție maximă.
 
 Windows poate afișa un avertisment pentru că modul nu e semnat, iar unor antivirusuri nu le place BepInEx pentru că încarcă cod în joc. Dacă al tău dă numele unei amenințări reale, oprește-te și [spune-mi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

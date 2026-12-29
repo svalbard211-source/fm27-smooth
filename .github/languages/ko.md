@@ -14,6 +14,6 @@ FM27 Smooth는 Football Manager 27용 성능 모드입니다. 3D 그래픽(조�
 
 ## 게임에서
 
-게임 환경설정을 열면 Graphics Quality 바로 위에 FM27 Smooth 스위치가 있습니다. 경기 중에도 사용할 수 있습니다.
+게임 환경설정을 열면 Graphics Quality 바로 위에 FM27 Smooth 스위치가 있습니다. 경기 중에도 사용할 수 있습니다. 바로 아래의 Sharper Image를 켜면 fps는 줄지만 화면이 더 세밀해집니다. 비교해 보고 싶다면 fps 카운터도 있습니다.
 
 잘 안 되는 것이 있으면 [도움말 페이지](../help/ko.md)를 봐 주세요. [의견을 보내 주셔도](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose) 좋습니다.

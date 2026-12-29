@@ -14,6 +14,6 @@ Ich habe sie auf einem Mini-PC ohne eigene Grafikkarte getestet, und Spiele in 4
 
 ## Im Spiel
 
-Öffne die Einstellungen des Spiels: FM27 Smooth hat dort einen eigenen Schalter, direkt über Graphics Quality. Du kannst ihn auch während einer Partie benutzen.
+Öffne die Einstellungen des Spiels: FM27 Smooth hat dort einen eigenen Schalter, direkt über Graphics Quality. Du kannst ihn auch während einer Partie benutzen. Direkt darunter gibt dir Sharper Image ein detaillierteres Bild mit weniger fps. Es gibt auch eine fps-Anzeige, wenn du vergleichen willst.
 
 Wenn etwas nicht klappt, schau auf die [Hilfeseite](../help/de.md). Du kannst mir auch [Feedback schicken](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

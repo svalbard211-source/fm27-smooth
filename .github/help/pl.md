@@ -6,7 +6,7 @@ Po aktualizacji gry otwórz `Install` jeszcze raz. Żeby usunąć mod, zamknij g
 
 Install dodaje do folderu gry mod oraz BepInEx, czyli program, który go wczytuje. Jeśli masz już BepInEx, zostaje twój. Pliki gry i twoje zapisy nie są zmieniane.
 
-Mod wybiera rozdzielczość grafiki 3D do twojej karty graficznej i ekranu, a potem powiększa obraz. Na poziomie `Custom` możesz ją ustawić samodzielnie przez Render Scale. Na moim PC w 4K 10 fps to oryginalna gra w High, a 160 to grafika 3D liczona w 1080p.
+Mod wybiera rozdzielczość grafiki 3D do twojej karty graficznej i ekranu, trochę ją dostosowuje w trakcie meczu, a potem powiększa obraz. Na poziomie `Custom` używa twojego ustawienia Render Scale. Na moim PC w 4K High działa w 8–10 fps w oryginalnej grze i w 140–160 z modem, przy grafice 3D liczonej trochę poniżej 1080p. Sharper Image nie pojawia się na poziomie `Custom` ani wtedy, gdy grafika 3D jest już w pełnej rozdzielczości.
 
 Windows może pokazać ostrzeżenie, bo mod nie jest podpisany, a niektóre antywirusy nie lubią BepInEx, bo wczytuje kod do gry. Jeśli twój poda nazwę prawdziwego zagrożenia, przerwij i [daj mi znać](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

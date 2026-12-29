@@ -14,6 +14,6 @@ Olen testannut sitä minitietokoneella, jossa ei ole erillistä näytönohjainta
 
 ## Pelissä
 
-Avaa pelin asetukset: FM27 Smoothilla on oma kytkin heti Graphics Qualityn yläpuolella. Voit käyttää sitä myös ottelun aikana.
+Avaa pelin asetukset: FM27 Smoothilla on oma kytkin heti Graphics Qualityn yläpuolella. Voit käyttää sitä myös ottelun aikana. Heti sen alla Sharper Image antaa yksityiskohtaisemman kuvan, mutta vähemmän fps:ää. Mukana on myös fps-laskuri, jos haluat vertailla.
 
 Jos jokin ei toimi, katso [ohjesivu](../help/fi.md). Voit myös [lähettää minulle palautetta](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

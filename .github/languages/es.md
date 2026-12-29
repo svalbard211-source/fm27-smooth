@@ -14,6 +14,6 @@ Lo he probado en un mini PC sin tarjeta gráfica dedicada, y los partidos en 4K 
 
 ## En el juego
 
-Abre las preferencias del juego: FM27 Smooth tiene su propio interruptor, justo encima de Graphics Quality. También puedes usarlo durante un partido.
+Abre las preferencias del juego: FM27 Smooth tiene su propio interruptor, justo encima de Graphics Quality. También puedes usarlo durante un partido. Justo debajo, Sharper Image da una imagen más detallada con menos fps. También hay un contador de fps por si quieres comparar.
 
 Si algo no funciona, mira la [página de ayuda](../help/es.md). También puedes [enviarme tu opinión](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

@@ -14,6 +14,6 @@ Egy külön videokártya nélküli mini PC-n próbáltam ki, és a 4K-s meccsek 
 
 ## A játékban
 
-Nyisd meg a játék beállításait: az FM27 Smooth saját kapcsolót kapott, közvetlenül a Graphics Quality fölött. Meccs közben is használhatod.
+Nyisd meg a játék beállításait: az FM27 Smooth saját kapcsolót kapott, közvetlenül a Graphics Quality fölött. Meccs közben is használhatod. Közvetlenül alatta a Sharper Image részletesebb képet ad, kevesebb fps mellett. Van fps-számláló is, ha össze akarod hasonlítani.
 
 Ha valami nem működik, nézd meg a [súgóoldalt](../help/hu.md). [Visszajelzést is küldhetsz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

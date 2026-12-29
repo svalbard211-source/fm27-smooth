@@ -14,6 +14,6 @@ Ik heb hem getest op een mini-pc zonder losse videokaart, en wedstrijden in 4K g
 
 ## In het spel
 
-Open de voorkeuren van het spel: FM27 Smooth heeft een eigen schakelaar, vlak boven Graphics Quality. Je kunt hem ook tijdens een wedstrijd gebruiken.
+Open de voorkeuren van het spel: FM27 Smooth heeft een eigen schakelaar, vlak boven Graphics Quality. Je kunt hem ook tijdens een wedstrijd gebruiken. Vlak eronder geeft Sharper Image je een gedetailleerder beeld met minder fps. Er is ook een fps-teller als je wilt vergelijken.
 
 Werkt er iets niet, kijk dan op de [hulppagina](../help/nl.md). Je kunt me ook [feedback sturen](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

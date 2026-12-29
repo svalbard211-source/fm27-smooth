@@ -14,6 +14,6 @@ Harici ekran kartı olmayan bir mini bilgisayarda denedim ve 4K maçlar 10 fps'd
 
 ## Oyunda
 
-Oyunun tercihlerini aç: FM27 Smooth'un Graphics Quality'nin hemen üstünde kendi düğmesi var. Maç sırasında da kullanabilirsin.
+Oyunun tercihlerini aç: FM27 Smooth'un Graphics Quality'nin hemen üstünde kendi düğmesi var. Maç sırasında da kullanabilirsin. Hemen altındaki Sharper Image daha az fps ile daha ayrıntılı bir görüntü verir. Karşılaştırmak istersen bir fps sayacı da var.
 
 Bir şey çalışmazsa [yardım sayfasına](../help/tr.md) bak. Bana [geri bildirim de gönderebilirsin](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

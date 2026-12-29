@@ -14,6 +14,6 @@ Jag har testat den på en minidator utan separat grafikkort, och matcher i 4K gi
 
 ## I spelet
 
-Öppna spelets inställningar: FM27 Smooth har en egen knapp, precis ovanför Graphics Quality. Du kan också använda den under en match.
+Öppna spelets inställningar: FM27 Smooth har en egen knapp, precis ovanför Graphics Quality. Du kan också använda den under en match. Precis under ger Sharper Image dig en mer detaljerad bild med färre fps. Det finns också en fps-räknare om du vill jämföra.
 
 Om något inte fungerar kan du titta på [hjälpsidan](../help/sv.md). Du kan också [skicka feedback till mig](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

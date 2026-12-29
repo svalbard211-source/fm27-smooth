@@ -14,6 +14,6 @@ I've tested it on a mini PC without a dedicated graphics card, and 4K matches we
 
 ## In the game
 
-Open the game's preferences: FM27 Smooth has its own switch, just above Graphics Quality. You can also use it during a match.
+Open the game's preferences: FM27 Smooth has its own switch, just above Graphics Quality. You can also use it during a match. Just below, Sharper Image gives you a more detailed picture with fewer fps. There's also an fps counter if you want to compare.
 
 If something doesn't work, have a look at the [help page](.github/help/en.md). You can also [send me your feedback](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

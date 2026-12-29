@@ -14,6 +14,6 @@ Testei em um mini PC sem placa de vídeo dedicada, e as partidas em 4K passaram 
 
 ## No jogo
 
-Abra as preferências do jogo: o FM27 Smooth tem um botão próprio, logo acima de Graphics Quality. Você também pode usá-lo durante uma partida.
+Abra as preferências do jogo: o FM27 Smooth tem um botão próprio, logo acima de Graphics Quality. Você também pode usá-lo durante uma partida. Logo abaixo, o Sharper Image dá uma imagem mais detalhada, com menos fps. Também há um contador de fps se você quiser comparar.
 
 Se algo não funcionar, veja a [página de ajuda](../help/pt.md). Você também pode [me mandar sua opinião](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

@@ -6,25 +6,25 @@ While a match is shown and the switch is on, the module works in memory:
 
 - the game's render settings are copied, the copy is made lighter and used instead (`Look.cs`)
 - materials and spectators use the lighter copies (`Programs.cs`, `Crowd.cs`)
-- the floodlights only draw the shadows of the people near the pitch, the goals and the ball (`Scene.cs`)
-- the 3D resolution is chosen from the graphics card, the screen size and its refresh rate (`ImageSize.cs`)
+- the sun and the floodlights only draw shadows that can be seen in the stadium: the stands, the people, the goals and the ball (`Sun.cs`, `Scene.cs`)
+- the game's automatic exposure is worked out again from a tiny copy of the image, so day and night keep the game's own brightness (`Exposure.cs`)
+- the 3D resolution is chosen from the graphics card, the screen size and its refresh rate (`ImageSize.cs`), and lowered a little if a match is too heavy
 - in 4K, Unity draws a full-screen game in its own picture and then copies it to the screen's picture. That copy is skipped (`Direct.cs`)
 
-Turning the switch off puts back everything the game had. After five errors the module does it by itself and stops until the next start.
+The game gets its own settings back just before it changes them (`Changes.cs`). Turning the switch off puts back everything the game had. After five errors the module does it by itself and stops until the next start.
 
 ## Measurements
 
-One PC (Radeon 780M, Ryzen 7 8845HS, 160 Hz), 4K, replay of a night match with full stands, no generated frames.
+One PC (Radeon 780M, Ryzen 7 8845HS, 160 Hz), full stands, no generated frames, switch off and then on.
 
-| Settings | fps |
-| --- | --- |
-| Original game, High | 9 to 10 |
-| Original game, Custom with everything low, Render Scale 50% | 52 |
-| Switch on, Render Scale 50% (1080p) | 159 |
-| Switch on, 60% | 137 |
-| Switch on, 67% | 123 |
-| Switch on, 75% | 107 |
-| Switch on, 100% | 75 |
+| Match | Off | On |
+| --- | --- | --- |
+| 4K, High, at night | 9 to 10 | 157 to 159 |
+| 4K, High, by day | 8 | 142 to 160 |
+| 4K, Sharper Image, by day | 8 | 124 to 133 |
+| 4K, a match played live | 9 | 137 to 159 |
+| 1080p, High | 24 | 149 to 156 |
+| 1080p, Balanced | 40 | 154 |
 
 Speeds of other cards in `cards.py` are estimates. To set the resolution yourself, use Render Scale in Custom, or `RenderScale` in `BepInEx\config\fm27smooth.cfg` for every level.
 

@@ -6,7 +6,7 @@ Dopo un aggiornamento del gioco, riapri `Install`. Per togliere la mod, chiudi i
 
 Install aggiunge alla cartella del gioco la mod e BepInEx, il programma che la carica. Se hai già BepInEx, tiene il tuo. I file del gioco e i tuoi salvataggi non vengono modificati.
 
-La mod sceglie la risoluzione del 3D in base alla scheda grafica e allo schermo, poi ingrandisce l'immagine. Nel livello `Custom` puoi regolarla tu con Render Scale. Sul mio PC in 4K, 10 fps è il gioco originale in High, e 160 è con il 3D calcolato in 1080p.
+La mod sceglie la risoluzione del 3D in base alla scheda grafica e allo schermo, la regola un po' durante la partita, poi ingrandisce l'immagine. Nel livello `Custom` usa il tuo Render Scale. Sul mio PC in 4K, High va da 8 a 10 fps con il gioco originale e da 140 a 160 con la mod, con il 3D calcolato poco sotto i 1080p. Sharper Image non compare in `Custom`, né quando il 3D è già a piena risoluzione.
 
 Windows può mostrare un avviso perché la mod non è firmata, e ad alcuni antivirus non piace BepInEx perché carica codice nel gioco. Se il tuo indica il nome di una vera minaccia, fermati lì e [dimmelo](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

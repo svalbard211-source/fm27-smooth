@@ -6,7 +6,7 @@ Nach einem Update des Spiels öffnest du `Install` noch einmal. Um die Mod zu en
 
 Install legt die Mod und BepInEx, das Programm, das sie lädt, in den Ordner des Spiels. Wenn du BepInEx schon hast, bleibt deins. Die Dateien des Spiels und deine Spielstände werden nicht verändert.
 
-Die Mod wählt die Auflösung der 3D-Grafik passend zu deiner Grafikkarte und deinem Bildschirm und vergrößert dann das Bild. In der Stufe `Custom` kannst du sie mit Render Scale selbst einstellen. Auf meinem PC in 4K sind 10 fps das Originalspiel in High, und 160 sind es mit 3D-Grafik in 1080p.
+Die Mod wählt die Auflösung der 3D-Grafik passend zu deiner Grafikkarte und deinem Bildschirm, passt sie während der Partie leicht an und vergrößert dann das Bild. In der Stufe `Custom` nimmt sie deinen eigenen Wert bei Render Scale. Auf meinem PC in 4K läuft High im Originalspiel mit 8 bis 10 fps und mit der Mod mit 140 bis 160, bei 3D-Grafik etwas unter 1080p. Sharper Image erscheint nicht bei `Custom` und auch nicht, wenn die 3D-Grafik schon in voller Auflösung läuft.
 
 Windows zeigt vielleicht eine Warnung, weil die Mod nicht signiert ist, und manche Virenscanner mögen BepInEx nicht, weil es Code in das Spiel lädt. Wenn deiner eine echte Bedrohung nennt, mach nicht weiter und [sag mir Bescheid](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

@@ -14,6 +14,6 @@ FM27 Smooth 是 Football Manager 27 的性能优化 MOD。它简化了 3D 画面
 
 ## 在游戏中
 
-打开游戏设置，FM27 Smooth 的开关就在 Graphics Quality 的正上方。比赛中也可以使用。
+打开游戏设置，FM27 Smooth 的开关就在 Graphics Quality 的正上方。比赛中也可以使用。正下方的 Sharper Image 能让画面更细致，但 fps 会低一些。如果想对比，还有一个 fps 计数器。
 
 如果有问题，可以看看[帮助页面](../help/zh.md)，也可以[给我反馈](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose)。

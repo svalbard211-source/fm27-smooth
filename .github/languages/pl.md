@@ -14,6 +14,6 @@ Testowałem go na mini PC bez osobnej karty graficznej i mecze w 4K przyspieszy�
 
 ## W grze
 
-Otwórz ustawienia gry: FM27 Smooth ma własny przełącznik, tuż nad Graphics Quality. Możesz go też użyć w trakcie meczu.
+Otwórz ustawienia gry: FM27 Smooth ma własny przełącznik, tuż nad Graphics Quality. Możesz go też użyć w trakcie meczu. Tuż pod nim Sharper Image daje dokładniejszy obraz przy mniejszej liczbie fps. Jest też licznik fps, jeśli chcesz porównać.
 
 Jeśli coś nie działa, zajrzyj na [stronę pomocy](../help/pl.md). Możesz też [wysłać mi swoją opinię](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

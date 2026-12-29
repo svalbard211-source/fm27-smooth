@@ -14,6 +14,6 @@ L-am testat pe un mini PC fără placă video dedicată, iar meciurile în 4K au
 
 ## În joc
 
-Deschide preferințele jocului: FM27 Smooth are propriul buton, chiar deasupra opțiunii Graphics Quality. Îl poți folosi și în timpul unui meci.
+Deschide preferințele jocului: FM27 Smooth are propriul buton, chiar deasupra opțiunii Graphics Quality. Îl poți folosi și în timpul unui meci. Chiar dedesubt, Sharper Image îți dă o imagine mai detaliată, cu mai puține fps. Există și un contor de fps dacă vrei să compari.
 
 Dacă ceva nu merge, uită-te pe [pagina de ajutor](../help/ro.md). Poți și să [îmi trimiți părerea ta](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

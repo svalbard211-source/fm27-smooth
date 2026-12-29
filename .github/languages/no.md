@@ -14,6 +14,6 @@ Jeg har testet den på en mini-PC uten eget skjermkort, og kamper i 4K gikk fra 
 
 ## I spillet
 
-Åpne innstillingene i spillet: FM27 Smooth har sin egen bryter, rett over Graphics Quality. Du kan også bruke den under en kamp.
+Åpne innstillingene i spillet: FM27 Smooth har sin egen bryter, rett over Graphics Quality. Du kan også bruke den under en kamp. Rett under gir Sharper Image deg et mer detaljert bilde med færre fps. Det finnes også en fps-teller hvis du vil sammenligne.
 
 Hvis noe ikke virker, kan du se på [hjelpesiden](../help/no.md). Du kan også [sende meg en tilbakemelding](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

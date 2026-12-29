@@ -6,7 +6,7 @@ After a game update, open `Install` again. To remove the mod, close the game and
 
 Install adds the mod and BepInEx, the program that loads it, to the game's folder. If you already have BepInEx, it keeps yours. The game's own files and your saves aren't changed.
 
-The mod picks the 3D resolution for your graphics card and screen, then enlarges the picture. In the `Custom` level, you can set it yourself with Render Scale. On my PC in 4K, 10 fps is the original game in High, and 160 is with the 3D rendered in 1080p.
+The mod picks the 3D resolution for your graphics card and screen, adjusts it a little during the match, then enlarges the picture. In the `Custom` level, it uses your own Render Scale. On my PC in 4K, High runs at 8 to 10 fps with the original game and 140 to 160 with the mod, with the 3D rendered a bit below 1080p. Sharper Image doesn't appear in `Custom`, or when the 3D is already at full resolution.
 
 Windows may show a warning because the mod isn't signed, and some antivirus programs don't like BepInEx because it loads code into the game. If yours names an actual threat, stop there and [tell me](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 

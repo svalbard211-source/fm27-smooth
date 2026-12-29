@@ -14,6 +14,6 @@ Saya sudah mencobanya di mini PC tanpa kartu grafis terpisah, dan pertandingan d
 
 ## Di dalam game
 
-Buka preferensi game: FM27 Smooth punya tombolnya sendiri, tepat di atas Graphics Quality. Kamu juga bisa memakainya di tengah pertandingan.
+Buka preferensi game: FM27 Smooth punya tombolnya sendiri, tepat di atas Graphics Quality. Kamu juga bisa memakainya di tengah pertandingan. Tepat di bawahnya, Sharper Image memberi gambar yang lebih detail dengan fps lebih sedikit. Ada juga penghitung fps kalau kamu mau membandingkan.
 
 Kalau ada yang tidak jalan, lihat [halaman bantuan](../help/id.md). Kamu juga bisa [mengirim masukan](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
