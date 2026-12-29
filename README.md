@@ -14,6 +14,6 @@ I've tested it on a mini PC without a dedicated graphics card, and 4K matches we
 
 ## In the game
 
-Open the game's preferences and look for Graphics Quality. `Custom` is the smooth version and `High` is the original look. You can switch between them during a match, without restarting the game.
+The mod changes the `Custom` level that's already in the game. Open the game's preferences and set Graphics Quality to `Custom` to play with it. `High` still gives you the original graphics, and you can switch between the two during a match without restarting the game.
 
 If something doesn't work, have a look at the [help page](.github/help/en.md). You can also [send me your feedback](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
