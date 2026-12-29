@@ -8,6 +8,8 @@ Install adaugă în folderul jocului modul și BepInEx, programul care îl înca
 
 Modul alege rezoluția graficii 3D după placa video și ecranul tău, o ajustează puțin în timpul meciului, apoi mărește imaginea. La nivelul `Custom` folosește Render Scale-ul tău. Pe PC-ul meu în 4K, High merge la 8-10 fps cu jocul original și la 140-160 cu modul, cu grafica 3D calculată puțin sub 1080p. Sharper Image nu apare în `Custom` și nici când grafica 3D e deja la rezoluție maximă.
 
+Dacă tribunele se golesc când treci pe `Custom` în timpul unui meci, revino la High. Jocul face asta și fără mod.
+
 Windows poate afișa un avertisment pentru că modul nu e semnat, iar unor antivirusuri nu le place BepInEx pentru că încarcă cod în joc. Dacă al tău dă numele unei amenințări reale, oprește-te și [spune-mi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Poate intra în conflict cu alte moduri care schimbă stadioanele sau publicul.

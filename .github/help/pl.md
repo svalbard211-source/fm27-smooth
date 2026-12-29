@@ -8,6 +8,8 @@ Install dodaje do folderu gry mod oraz BepInEx, czyli program, który go wczytuj
 
 Mod wybiera rozdzielczość grafiki 3D do twojej karty graficznej i ekranu, trochę ją dostosowuje w trakcie meczu, a potem powiększa obraz. Na poziomie `Custom` używa twojego ustawienia Render Scale. Na moim PC w 4K High działa w 8–10 fps w oryginalnej grze i w 140–160 z modem, przy grafice 3D liczonej trochę poniżej 1080p. Sharper Image nie pojawia się na poziomie `Custom` ani wtedy, gdy grafika 3D jest już w pełnej rozdzielczości.
 
+Jeśli trybuny opustoszeją po przejściu na `Custom` w trakcie meczu, wróć na High. W grze bez moda też się to zdarza.
+
 Windows może pokazać ostrzeżenie, bo mod nie jest podpisany, a niektóre antywirusy nie lubią BepInEx, bo wczytuje kod do gry. Jeśli twój poda nazwę prawdziwego zagrożenia, przerwij i [daj mi znać](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Może kolidować z innymi modami, które zmieniają stadiony albo publiczność.

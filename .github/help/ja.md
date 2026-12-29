@@ -8,6 +8,8 @@ Installは、MODと、それを読み込むプログラムのBepInExをゲーム
 
 MODがグラフィックボードと画面に合わせて3Dの解像度を選び、試合中に少し調整してから画像を拡大します。`Custom` では、自分で設定したRender Scaleを使います。私のPCの4KでHighの場合、元のゲームは8～10fps、MODを使うと140～160fpsで、3Dは1080pより少し低い解像度で計算されます。`Custom` の場合や、3Dがすでに最大解像度の場合、Sharper Imageは表示されません。
 
+試合中に `Custom` に切り替えて観客席が空になったら、Highに戻してください。MODなしでも起こります。
+
 MODに署名がないため、Windowsが警告を出すことがあります。BepInExはゲームにコードを読み込むので、嫌うウイルス対策ソフトもあります。具体的な脅威の名前が表示されたら、そこで中止して[知らせてください](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose)。
 
 スタジアムや観客を変える他のMODとぶつかることがあります。

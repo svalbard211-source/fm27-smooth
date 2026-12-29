@@ -8,6 +8,8 @@ Install, oyunun klasörüne modu ve onu yükleyen program olan BepInEx'i ekler. 
 
 Mod, 3D çözünürlüğünü ekran kartına ve ekranına göre seçer, maç sırasında biraz ayarlar, sonra görüntüyü büyütür. `Custom` seviyesinde senin Render Scale ayarını kullanır. Benim bilgisayarımda 4K'da High, orijinal oyunla 8-10 fps, modla 140-160 fps veriyor; 3D ise 1080p'nin biraz altında hesaplanıyor. Sharper Image, `Custom` seviyesinde veya 3D zaten tam çözünürlükteyken görünmez.
 
+Maç sırasında `Custom` seviyesine geçince tribünler boşalırsa High'a geri dön. Oyun bunu mod olmadan da yapıyor.
+
 Mod imzalı olmadığı için Windows uyarı gösterebilir. BepInEx oyuna kod yüklediği için bazı antivirüsler de onu sevmez. Seninki gerçek bir tehdit adı verirse orada dur ve [bana yaz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Stadyumları veya seyircileri değiştiren başka modlarla çakışabilir.

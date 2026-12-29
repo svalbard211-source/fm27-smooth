@@ -19,7 +19,7 @@ One PC (Radeon 780M, Ryzen 7 8845HS, 160 Hz), full stands, no generated frames, 
 
 | Match | Off | On |
 | --- | --- | --- |
-| 4K, High, at night | 9 to 10 | 157 to 159 |
+| 4K, High, at night | 9 to 10 | 154 to 159 |
 | 4K, High, by day | 8 | 142 to 160 |
 | 4K, Sharper Image, by day | 8 | 124 to 133 |
 | 4K, a match played live | 9 | 137 to 159 |

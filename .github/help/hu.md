@@ -8,6 +8,8 @@ Az Install a játék mappájába teszi a modot és a BepInExet, vagyis a program
 
 A mod a videokártyádhoz és a képernyődhöz választja a 3D grafika felbontását, meccs közben kicsit igazít rajta, aztán felnagyítja a képet. A `Custom` szinten a te Render Scale értékedet használja. Az én gépemen 4K-ban a High 8-10 fps-sel megy az eredeti játékban, a moddal pedig 140-160-nal, kicsivel 1080p alatt számolt 3D grafikával. A Sharper Image nem jelenik meg `Custom` szinten, és akkor sem, ha a 3D grafika már teljes felbontású.
 
+Ha meccs közben `Custom` szintre váltasz, és kiürülnek a lelátók, válts vissza High szintre. A játék ezt a mod nélkül is csinálja.
+
 A Windows figyelmeztetést mutathat, mert a mod nincs aláírva, és néhány vírusirtó nem szereti a BepInExet, mert kódot tölt a játékba. Ha a tiéd valódi fenyegetést nevez meg, állj meg ott, és [szólj nekem](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Ütközhet más modokkal, amelyek a stadionokat vagy a közönséget változtatják meg.

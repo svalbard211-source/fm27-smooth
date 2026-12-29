@@ -8,6 +8,8 @@ Install añade a la carpeta del juego el mod y BepInEx, el programa que lo carga
 
 El mod elige la resolución del 3D según tu tarjeta gráfica y tu pantalla, la ajusta un poco durante el partido y luego amplía la imagen. En el nivel `Custom` usa tu propio Render Scale. En mi PC en 4K, High va a entre 8 y 10 fps con el juego original y a entre 140 y 160 con el mod, con el 3D calculado un poco por debajo de 1080p. Sharper Image no aparece en `Custom`, ni cuando el 3D ya está a resolución completa.
 
+Si las gradas se vacían al pasar a `Custom` durante un partido, vuelve a High. El juego también lo hace sin el mod.
+
 Windows puede mostrar un aviso porque el mod no está firmado, y a algunos antivirus no les gusta BepInEx porque carga código en el juego. Si el tuyo da el nombre de una amenaza real, no sigas y [avísame](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Puede chocar con otros mods que cambian los estadios o el público.

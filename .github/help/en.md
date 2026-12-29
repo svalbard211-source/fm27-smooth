@@ -8,6 +8,8 @@ Install adds the mod and BepInEx, the program that loads it, to the game's folde
 
 The mod picks the 3D resolution for your graphics card and screen, adjusts it a little during the match, then enlarges the picture. In the `Custom` level, it uses your own Render Scale. On my PC in 4K, High runs at 8 to 10 fps with the original game and 140 to 160 with the mod, with the 3D rendered a bit below 1080p. Sharper Image doesn't appear in `Custom`, or when the 3D is already at full resolution.
 
+If the stands go empty after you switch to `Custom` during a match, switch back to High. The game does that without the mod too.
+
 Windows may show a warning because the mod isn't signed, and some antivirus programs don't like BepInEx because it loads code into the game. If yours names an actual threat, stop there and [tell me](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 It can clash with other mods that change stadiums or the crowd.

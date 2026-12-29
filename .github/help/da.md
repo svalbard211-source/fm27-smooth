@@ -8,6 +8,8 @@ Install lægger modden og BepInEx, programmet der indlæser den, i spillets mapp
 
 Modden vælger opløsningen på 3D-grafikken efter dit grafikkort og din skærm, justerer den lidt under kampen og forstørrer derefter billedet. På niveauet `Custom` bruger den din egen Render Scale. På min pc i 4K kører High med 8 til 10 fps i det originale spil og 140 til 160 med modden, med 3D-grafikken lidt under 1080p. Sharper Image vises ikke i `Custom`, eller når 3D-grafikken allerede er i fuld opløsning.
 
+Hvis tribunerne bliver tomme, når du skifter til `Custom` under en kamp, så skift tilbage til High. Det gør spillet også uden modden.
+
 Windows viser måske en advarsel, fordi modden ikke er signeret, og nogle antivirusprogrammer bryder sig ikke om BepInEx, fordi det indlæser kode i spillet. Hvis dit nævner en konkret trussel, så stop dér og [sig det til mig](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Den kan støde sammen med andre mods, der ændrer stadioner eller publikum.
