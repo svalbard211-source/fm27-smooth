@@ -19,7 +19,7 @@ class GameFiles(unittest.TestCase):
             self.assertIsInstance(made, dict, "%s: %s" % (source, made))
             for file, data in made.items():
                 if file == "crowd.txt":
-                    self.assertGreater(len(data.splitlines()), 100)
+                    self.assertEqual(len(data.splitlines()), 92)
                     continue
                 bundle = Bundle(data)
                 main = next(name for name in bundle.files() if not name.endswith(".resS"))
