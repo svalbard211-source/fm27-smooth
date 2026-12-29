@@ -50,7 +50,7 @@ footer a+a{margin-left:0}
 <div class="pitch"><div><canvas role="img" aria-label="A football match seen from above, moving in jerks"></canvas><span>Without the mod</span></div>
 <div><canvas role="img" aria-label="The same match, moving smoothly"></canvas><span>With it</span></div><button id="play" hidden>Play</button></div>
 <main class="in tale">
-<p>My PC is a mini PC with no real graphics card, and in 4K the matches ran at 10 fps. With the mod I get 160, though the picture is slightly softer.</p>
+<p>My PC is a mini PC with no real graphics card, and in 4K the matches ran at 10 fps. With the mod I get 160, though the picture is slightly softer. It also skips the intro videos, which saves about 30 seconds each time you start the game, or around 3 hours over a year if you open it once a day. And when you press Continue, the processing window closes once the game is ready instead of staying open for at least 3 seconds.</p>
 <p>Once you've <a href="https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip">downloaded it</a> for Windows, unzip it, close the game and open the file called Install. It takes a few minutes and tells you when it's done. FM27 Smooth then has its own switch in the game's preferences, just above Graphics Quality, and you can use it during a match too. The one below it, Sharper Image, gives a more detailed picture with fewer fps, and there's an fps counter if you want to compare.</p>
 <p>I haven't been able to try it with another graphics card, so <a href="https://github.com/svalbard211-source/fm27-smooth/issues/new/choose">tell me what you get</a> with yours.</p>
 </main>
@@ -64,6 +64,10 @@ footer a+a{margin-left:0}
 <p>Open Install again, because the mod makes some of its files from the game's own.</p>
 <h2>The first start is slow</h2>
 <p>The first time you start the game after installing, it takes a few minutes and needs an internet connection. Let it finish, it's only that once.</p>
+<h2>You want to keep the intro</h2>
+<p>It's only skipped once you've watched it all the way through. To keep it, open BepInEx\config\fm27smooth.cfg in the game's folder and set SkipIntro to false.</p>
+<h2>Continue is still slow</h2>
+<p>The game still does the same calculations, so when they're long you won't see much difference. On my saves I'd expect the mod to save 5 to 10 minutes over a full season.</p>
 <h2>Windows shows a warning</h2>
 <p>That can happen because the files aren't signed, which means Windows doesn't know who made them. The <a href="https://github.com/svalbard211-source/fm27-smooth">code is public</a> if you want to look at it first. Some antivirus programs also don't like BepInEx, the program that loads the mod, because it adds code to the game. If yours names an actual threat, stop there and <a href="https://github.com/svalbard211-source/fm27-smooth/issues/new/choose">tell me</a>.</p>
 <h2>The picture is too blurry</h2>
