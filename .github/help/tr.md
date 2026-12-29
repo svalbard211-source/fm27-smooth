@@ -1,15 +1,17 @@
 # Yardım
 
+Kurulumdan sonra oyunun ilk açılışı birkaç dakika sürer ve internet bağlantısı gerektirir. Bu normal, bitmesini bekle.
+
 Oyun güncellenince `Install` dosyasını yeniden aç. Modu kaldırmak için oyunu kapat ve `Uninstall` dosyasını aç.
 
-Mod, orijinal dosyaların bir kopyasını saklıyor ve bu yaklaşık 600 MB yer kaplıyor. 4K'da hız kazanmak için 3D çözünürlüğünü düşürebilir. Oyunun tercihlerindeki Render Scale ile yükseltebilirsin.
+Install, oyunun klasörüne modu ve onu yükleyen program olan BepInEx'i ekler. Zaten BepInEx varsa seninki kalır. Oyunun dosyaları ve kayıtların değişmez.
 
-Betikler imzalı olmadığı için Windows uyarı gösterebilir. Antivirüsün gerçek bir tehdit adı verirse orada dur ve [bana yaz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Mod, 3D çözünürlüğünü ekran kartına ve ekranına göre seçip sonra görüntüyü büyütür. `Custom` seviyesinde bunu Render Scale ile kendin ayarlayabilirsin. Benim bilgisayarımda 4K'da 10 fps, High ayarındaki orijinal oyun; 160 ise 3D'nin 1080p hesaplandığı hali.
 
-Mac sürümünü henüz kimse oyunla denemedi. [Python](https://www.python.org/downloads/) gerekiyor ve Gizlilik ve Güvenlik bölümünden izin verene kadar macOS muhtemelen engelleyecek.
+Mod imzalı olmadığı için Windows uyarı gösterebilir. BepInEx oyuna kod yüklediği için bazı antivirüsler de onu sevmez. Seninki gerçek bir tehdit adı verirse orada dur ve [bana yaz](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Stadyumları veya seyircileri değiştiren başka modlarla çakışabilir.
 
-Resmi değil ve oyunun dosyalarını değiştiriyor (kayıtlarını değil). Oyunun lisansı buna izin vermeyebilir.
+Yalnızca Windows'ta çalışır. Resmi değil ve oyunun lisansı buna izin vermeyebilir.
 
 Büyük bölümü Claude ile yazıldı. Sports Interactive veya SEGA ile bağlantısı yok.

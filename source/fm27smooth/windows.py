@@ -1,19 +1,21 @@
-"""Windows: registry, graphics card and screen."""
+"""What is asked to Windows: folders, graphics card, preferences of the game."""
 import contextlib
 import ctypes
-import itertools
 import os
 import struct
 import subprocess
-import winreg
 from pathlib import Path
 
-from .. import SmoothError
+from . import SmoothError
+
+try:
+    import winreg
+except ImportError:  # the tests also run on other systems
+    winreg = None
 
 PREFERENCES = r"Software\Sports Interactive\Football Manager 27"
 _DISPLAY_ADAPTERS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 _REG_DWORD = 4
-_NUMBERS = {4: "<i", 8: "<d"}  # size: format
 
 
 def app_data():
@@ -48,7 +50,7 @@ def graphics_card():
         except OSError:
             continue
     if not cards:
-        raise SmoothError("No graphics card found. Choose a profile yourself: run.py on --profile fast")
+        return "unknown", 0
     return max(cards.items(), key=lambda card: card[1])
 
 
@@ -62,28 +64,6 @@ def _memory(key):
     return 0
 
 
-def _screen_mode(number):
-    """(width, height, refresh rate) of one mode of the main screen; None after the last one."""
-    mode = ctypes.create_string_buffer(220)  # DEVMODEW, whose size is stored at offset 68
-    struct.pack_into("<H", mode, 68, len(mode))
-    if not ctypes.windll.user32.EnumDisplaySettingsW(None, number, mode):
-        return None
-    return (*struct.unpack_from("<II", mode, 172), struct.unpack_from("<I", mode, 184)[0])
-
-
-def screen():
-    now = _screen_mode(-1)
-    if not now:
-        raise SmoothError("The screen could not be read.")
-    return now
-
-
-def fastest_rate():
-    """The highest refresh rate the main screen offers at its present size."""
-    size, modes = screen()[:2], map(_screen_mode, itertools.count())
-    return max((m[2] for m in itertools.takewhile(bool, modes) if m[:2] == size), default=0)
-
-
 def _stored_name(name):
     """Unity stores a preference under its name followed by a hash of that name."""
     h = 5381
@@ -92,23 +72,9 @@ def _stored_name(name):
     return "%s_h%d" % (name, h)
 
 
-def preference(game, name):
-    # Unity writes a decimal number as 8 bytes under the 4-byte DWORD type. The winreg module
-    # refuses that, so the reading and writing go straight to Windows.
-    try:
-        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, PREFERENCES)
-    except FileNotFoundError:
-        return None
-    with key:
-        data, size, kind = ctypes.create_string_buffer(16), ctypes.c_ulong(16), ctypes.c_ulong()
-        error = ctypes.windll.advapi32.RegQueryValueExW(
-            ctypes.c_void_p(int(key)), _stored_name(name), None, ctypes.byref(kind), data, ctypes.byref(size))
-        if error or kind.value != _REG_DWORD or size.value not in _NUMBERS:
-            return None
-        return struct.unpack(_NUMBERS[size.value], data.raw[:size.value])[0]
-
-
-def set_preference(game, name, value):
+def set_preference(name, value):
+    # Unity writes a decimal number as 8 bytes under the 4-byte DWORD type. The winreg module refuses
+    # that, so the writing goes straight to Windows.
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, PREFERENCES) as key:
         if value is None:
             with contextlib.suppress(FileNotFoundError):

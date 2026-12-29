@@ -1,15 +1,17 @@
 # Ohje
 
+Pelin ensimmäinen käynnistys asennuksen jälkeen kestää muutaman minuutin ja vaatii internetyhteyden. Se on normaalia, anna sen valmistua.
+
 Kun peli on päivittynyt, avaa `Install` uudelleen. Jos haluat poistaa modin, sulje peli ja avaa `Uninstall`.
 
-Modi säilyttää alkuperäisistä tiedostoista kopion, joka vie noin 600 Mt. 4K:ssa se voi laskea 3D-grafiikan tarkkuutta nopeuden vuoksi. Voit nostaa sitä pelin asetuksista kohdasta Render Scale.
+Install lisää pelin kansioon modin ja BepInExin, ohjelman joka lataa sen. Jos sinulla on jo BepInEx, se säilyttää omasi. Pelin tiedostoihin tai tallennuksiisi ei kosketa.
 
-Windows voi näyttää varoituksen, koska skriptejä ei ole allekirjoitettu. Jos virustorjunta nimeää oikean uhan, lopeta siihen ja [kerro minulle](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Modi valitsee 3D-grafiikan tarkkuuden näytönohjaimesi ja näyttösi mukaan ja suurentaa sitten kuvan. Tasolla `Custom` voit säätää sen itse kohdasta Render Scale. Omalla koneellani 4K:ssa 10 fps on alkuperäinen peli High-tasolla, ja 160 on 1080p-tarkkuudella lasketulla 3D:llä.
 
-Kukaan ei ole vielä kokeillut Mac-versiota pelin kanssa. Se tarvitsee [Pythonin](https://www.python.org/downloads/), ja macOS luultavasti estää sen, kunnes sallit sen kohdassa Tietosuoja ja suojaus.
+Windows voi näyttää varoituksen, koska modia ei ole allekirjoitettu, ja jotkin virustorjunnat eivät pidä BepInExistä, koska se lataa koodia peliin. Jos omasi nimeää oikean uhan, lopeta siihen ja [kerro minulle](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Se voi olla ristiriidassa muiden modien kanssa, jotka muuttavat stadioneja tai yleisöä.
 
-Se ei ole virallinen ja se muuttaa pelin tiedostoja (ei tallennuksiasi). Pelin lisenssi ei välttämättä salli sitä.
+Se toimii vain Windowsissa. Se ei ole virallinen, eikä pelin lisenssi välttämättä salli sitä.
 
 Kirjoitettu suurimmaksi osaksi Clauden kanssa. Ei yhteyttä Sports Interactiveen tai SEGAan.

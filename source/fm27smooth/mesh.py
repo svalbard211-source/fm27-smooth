@@ -8,7 +8,7 @@ import struct
 
 _SIZES = {0: 4, 1: 2, 2: 1, 10: 4}
 _CODES = {0: "f", 1: "e", 2: "b", 10: "I"}
-POSITION, UV, BONE_WEIGHTS, BONE_INDICES = 0, 4, 12, 13
+POSITION, NORMAL, COLOR, UV, BONE_WEIGHTS, BONE_INDICES = 0, 1, 3, 4, 12, 13
 
 
 def vertex_reader(data, fields, stream_at=None):
@@ -42,8 +42,17 @@ def _cross(a, b, c):
     return (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
 
 
-def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=0.02):
-    """Return about `target` triangles, as lists of original vertex indices."""
+def seen_from_pitch(n, height):
+    """How much a part of a spectator matters: stands are seen from the front and from above, and the
+    row in front hides the legs. `n` is where the surface faces, `height` goes from 0 (feet) to 1."""
+    facing = min(1, max(.12, .5 + .9 * n[2] + .35 * n[1]))
+    return facing * min(1, .6 + height)
+
+
+def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=0.02, weight=None):
+    """Return about `target` triangles, as lists of original vertex indices.
+
+    `weight(normal, height)` tells which parts to keep in detail (default: all the same)."""
     group, first = {}, {}  # vertices at the same place form one group
     for i in {i for t in triangles for i in t}:
         group[i] = first.setdefault(tuple(round(x, 5) for x in position(i)), i)
@@ -58,6 +67,9 @@ def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=
             faces[group[i]].add(k)
 
     Q = {g: [0.0] * 10 for g in members}  # quadric error of each group
+    low = min(p[1] for p in P.values())
+    tall = max(p[1] for p in P.values()) - low or 1
+    seen = {g: [0.0, 0.0] for g in members}
 
     def add_plane(g, n, d, w):
         a, b, c = n
@@ -72,6 +84,12 @@ def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=
         if size < 1e-12:
             continue
         n = [x / size for x in n]
+        if weight:
+            w = weight(n, (sum(P[x][1] for x in g) / 3 - low) / tall)
+            for x in g:
+                seen[x][0] += size * w
+                seen[x][1] += size
+            size *= w
         for x in g:
             add_plane(x, n, -sum(n[i] * P[g[0]][i] for i in range(3)), size)
         for x, y in ((0, 1), (1, 2), (2, 0)):
@@ -97,7 +115,8 @@ def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=
         a, b = bones(u), bones(v)
         bone = sum((a.get(k, 0) - b.get(k, 0)) ** 2 for k in a.keys() | b.keys())
         tex = max(min(sum((p - r) ** 2 for p, r in zip(uv(i), uv(j))) for j in members[v]) for i in members[u])
-        return max(e, 0) + d2 * d2 * .05 + d2 * d2 * bone_weight * bone + d2 * uv_weight * min(tex, .25)
+        part = seen[u][0] / seen[u][1] if seen[u][1] else 1
+        return max(e, 0) + part * (d2 * d2 * .05 + d2 * d2 * bone_weight * bone + d2 * uv_weight * min(tex, .25))
 
     age = dict.fromkeys(members, 0)
     heap = []
@@ -137,9 +156,17 @@ def simplify(triangles, position, uv, bones, target, bone_weight=0.6, uv_weight=
                 faces[v].add(k)
         for i in range(10):
             Q[v][i] += Q[u][i]
+        for i in range(2):
+            seen[v][i] += seen[u][i]
         del faces[u]
         age[v] += 1
         for w in {group[i] for k in faces[v] for i in T[k]} - {v}:
             push(v, w)
             push(w, v)
     return list(T.values())
+
+
+def share_vertices(triangles, position, look):
+    """Use one vertex where several sit at the same place with the same look: less to compute per spectator."""
+    first = {}
+    return [[first.setdefault((tuple(round(x, 5) for x in position(i)), look(i)), i) for i in t] for t in triangles]

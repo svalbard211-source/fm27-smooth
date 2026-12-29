@@ -1,18 +1,15 @@
-"""Find the game, and know where each of its files is, on Windows and on Mac."""
+"""Find the game, and know where each of its files is."""
 import hashlib
 import json
 import os
 import re
 from pathlib import Path
 
-from . import SmoothError, system
+from . import SmoothError
+from . import windows as system
 
 NAME = "Football Manager 27"
 CATALOG = "catalog.bin"
-
-# Folder that holds the data files, seen from the folder that Steam or Epic installs.
-_DATA = ("fm_Data", "fm.app/Contents/Resources/Data")
-_BUNDLES = ("StandaloneWindows64", "StandaloneOSX", "StandaloneOSXUniversal")
 
 
 class Game:
@@ -20,14 +17,11 @@ class Game:
 
     def __init__(self, folder):
         self.folder = Path(folder)
-        for data in _DATA:
-            self.data = self.folder / data
-            self._assets = self.data / "StreamingAssets" / "aa"
-            for bundles in _BUNDLES:
-                self._bundles = self._assets / bundles
-                if self._bundles.is_dir() and (self.data / "globalgamemanagers").is_file():
-                    return
-        raise SmoothError("This folder does not contain %s: %s" % (NAME, folder))
+        self.data = self.folder / "fm_Data"
+        self._assets = self.data / "StreamingAssets" / "aa"
+        self._bundles = self._assets / "StandaloneWindows64"
+        if not (self._bundles.is_dir() and (self.data / "globalgamemanagers").is_file()):
+            raise SmoothError("This folder does not contain %s: %s" % (NAME, folder))
 
     def path(self, name):
         if name == CATALOG:

@@ -4,6 +4,7 @@ permissions:
   contents: read
 env:
   PYTHON_VERSION: "3.14.11"
+  LOADER_URL: https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip
 jobs:
   build:
     runs-on: windows-latest
@@ -18,16 +19,21 @@ jobs:
           python-version: "3.14"
       - name: Get Python for Windows from python.org
         run: Invoke-WebRequest "https://www.python.org/ftp/python/$env:PYTHON_VERSION/python-$env:PYTHON_VERSION-embed-amd64.zip" -OutFile embed.zip
+      - name: Get BepInEx from its own site (the build checks that it is the expected file)
+        run: Invoke-WebRequest $env:LOADER_URL -OutFile loader.zip
       - name: Build twice, and check that both builds are the same
         run: |
-          python packaging/build.py embed.zip
+          python packaging/build.py embed.zip loader.zip
           Copy-Item dist/SHA256SUMS.txt first.txt
-          python packaging/build.py embed.zip
+          python packaging/build.py embed.zip loader.zip
           if (Compare-Object (Get-Content first.txt) (Get-Content dist/SHA256SUMS.txt)) { throw "builds differ" }
-      - name: Every Windows program inside must be signed by the Python Software Foundation or Microsoft
+      - name: Python must be signed, and the only other programs are BepInEx and the switch
         run: |
           Expand-Archive dist/FM27-Smooth.zip check
-          $files = Get-ChildItem check -Recurse -Include *.exe,*.dll,*.pyd
+          $app = "check/FM27 Smooth/app"
+          $others = (Get-ChildItem $app -Recurse -Include *.exe,*.dll,*.pyd,*.zip).Name | Sort-Object
+          if (Compare-Object $others @("BepInEx.zip", "FM27Smooth.dll")) { throw "unexpected: $others" }
+          $files = Get-ChildItem "check/FM27 Smooth/python" -Recurse -Include *.exe,*.dll,*.pyd
           if ($files.Count -lt 5) { throw "files missing" }
           foreach ($f in $files) {
             $s = Get-AuthenticodeSignature $f.FullName
@@ -37,13 +43,14 @@ jobs:
       - name: Scan with Microsoft Defender
         run: |
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          Expand-Archive "check/FM27 Smooth/app/files/BepInEx.zip" check/loader
           & $mp -SignatureUpdate
           & $mp -Scan -ScanType 3 -File "$pwd\check" -DisableRemediation
           if ($LASTEXITCODE -ne 0) { throw "Defender found something, or could not scan" }
       - name: Open it as a user would
         shell: cmd
         run: |
-          "check\FM27 Smooth\python\python.exe" "check\FM27 Smooth\app\run.py" settings
+          "check\FM27 Smooth\python\python.exe" "check\FM27 Smooth\app\run.py" --version
       - name: Without the game, it must stop with a clear message
         shell: bash
         run: |
@@ -56,18 +63,3 @@ jobs:
         with:
           name: downloads
           path: source/dist/
-  mac:
-    needs: build
-    runs-on: macos-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: downloads
-      - run: |
-          shasum -a 256 -c SHA256SUMS.txt
-          unzip -q FM27-Smooth.zip
-          for name in "Install" "Uninstall"; do
-            "./FM27 Smooth/Mac/$name.command" > output.txt 2>&1 < /dev/null || true
-            cat output.txt
-            grep -q "Game not found" output.txt
-          done

@@ -5,6 +5,9 @@ dist/
 # never commit game files or their backups
 *.bundle
 *.bin
+# what the build downloads
+/embed.zip
+/loader.zip
 *.assets
 *.raw
 globalgamemanagers*

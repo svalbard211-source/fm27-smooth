@@ -4,12 +4,7 @@ permissions:
   contents: read
 jobs:
   code:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-        python: ["3.9", "3.14"]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     defaults:
       run:
         working-directory: source
@@ -17,8 +12,10 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.14"
       - run: python -m unittest -v
       - run: pip install ruff && ruff check .
+      - name: The two drawing programs must come from the source shown here
+        run: python drawing/compile.py --check
   downloads:
     uses: ./.github/workflows/build.yml

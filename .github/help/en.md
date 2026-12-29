@@ -1,15 +1,17 @@
 # Help
 
+The first time you start the game after installing, it takes a few minutes and needs an internet connection. That's normal, let it finish.
+
 After a game update, open `Install` again. To remove the mod, close the game and open `Uninstall`.
 
-The mod keeps a copy of the original files, which takes about 600 MB. In 4K it can lower the resolution of the 3D to gain speed. You can raise it with Render Scale in the game's preferences.
+Install adds the mod and BepInEx, the program that loads it, to the game's folder. If you already have BepInEx, it keeps yours. The game's own files and your saves aren't changed.
 
-Windows may show a warning because the scripts aren't signed. If your antivirus names an actual threat, stop there and [tell me](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+The mod picks the 3D resolution for your graphics card and screen, then enlarges the picture. In the `Custom` level, you can set it yourself with Render Scale. On my PC in 4K, 10 fps is the original game in High, and 160 is with the 3D rendered in 1080p.
 
-Nobody has tried the Mac version with the game yet. It needs [Python](https://www.python.org/downloads/), and macOS will probably block it until you allow it in Privacy & Security.
+Windows may show a warning because the mod isn't signed, and some antivirus programs don't like BepInEx because it loads code into the game. If yours names an actual threat, stop there and [tell me](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 It can clash with other mods that change stadiums or the crowd.
 
-It's not official and it changes the game's files (not your saves). The game's license may not allow that.
+It only works on Windows. It's not official, and the game's license may not allow it.
 
 Written mostly with Claude. Not affiliated with Sports Interactive or SEGA.

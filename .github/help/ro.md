@@ -1,15 +1,17 @@
 # Ajutor
 
+Prima pornire a jocului după instalare durează câteva minute și are nevoie de internet. E normal, lasă-l să termine.
+
 După o actualizare a jocului, deschide din nou `Install`. Ca să scoți modul, închide jocul și deschide `Uninstall`.
 
-Modul păstrează o copie a fișierelor originale, care ocupă cam 600 MB. În 4K poate scădea rezoluția graficii 3D ca să câștige viteză. O poți crește cu Render Scale din preferințele jocului.
+Install adaugă în folderul jocului modul și BepInEx, programul care îl încarcă. Dacă ai deja BepInEx, îl păstrează pe al tău. Fișierele jocului și salvările tale nu sunt modificate.
 
-Windows poate afișa un avertisment pentru că scripturile nu sunt semnate. Dacă antivirusul dă numele unei amenințări reale, oprește-te și [spune-mi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Modul alege rezoluția graficii 3D după placa video și ecranul tău, apoi mărește imaginea. La nivelul `Custom` o poți regla chiar tu cu Render Scale. Pe PC-ul meu în 4K, 10 fps e jocul original în High, iar 160 e cu grafica 3D calculată în 1080p.
 
-Nimeni nu a încercat încă versiunea de Mac cu jocul. Are nevoie de [Python](https://www.python.org/downloads/), iar macOS o va bloca probabil până o permiți din Confidențialitate și securitate.
+Windows poate afișa un avertisment pentru că modul nu e semnat, iar unor antivirusuri nu le place BepInEx pentru că încarcă cod în joc. Dacă al tău dă numele unei amenințări reale, oprește-te și [spune-mi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Poate intra în conflict cu alte moduri care schimbă stadioanele sau publicul.
 
-Nu e oficial și modifică fișierele jocului (nu și salvările tale). E posibil ca licența jocului să nu permită asta.
+Merge doar pe Windows. Nu e oficial, și e posibil ca licența jocului să nu-l permită.
 
 Scris în mare parte cu Claude. Fără legătură cu Sports Interactive sau SEGA.

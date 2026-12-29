@@ -1,0 +1,17 @@
+FM27 Smooth comes with two programs made by others, exactly as they were published.
+
+BepInEx 6.0.0-be.793 (app/files/BepInEx.zip), the loader for mods of Unity games
+  License: GNU LGPL 2.1, see BepInEx-LGPL-2.1.txt
+  Download: https://builds.bepinex.dev/projects/bepinex_be
+  Source: https://github.com/BepInEx/BepInEx, commit dbc82f0
+  It contains, among others:
+  - Il2CppInterop, GNU LGPL 3, see LGPL-3.txt and GPL-3.txt: https://github.com/BepInEx/Il2CppInterop
+  - Unity Doorstop, GNU LGPL 2.1: https://github.com/NeighTools/UnityDoorstop
+  - the .NET runtime by Microsoft and .NET Foundation, MIT: https://github.com/dotnet/runtime
+  - HarmonyX, MonoMod, Mono.Cecil, AsmResolver, Cpp2IL and Iced, MIT
+
+Python 3.14 for Windows (python folder)
+  License: see python/LICENSE.txt
+  Download: https://www.python.org/downloads/windows/
+
+You may replace BepInEx in the game folder with another build of the same version.

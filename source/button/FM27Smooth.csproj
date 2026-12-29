@@ -5,6 +5,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>FM27Smooth</AssemblyName>
     <RootNamespace>FM27Smooth</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
@@ -21,6 +22,11 @@
     <Reference Include="$(GameDir)/BepInEx/core/Il2CppInterop.Common.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/Il2Cppmscorlib.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/UnityEngine*.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/FM.UI.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/FM.Graphics.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Unity.Collections.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/Unity.Mathematics.dll" />
+    <Reference Include="$(GameDir)/BepInEx/interop/SI.Core.dll" />
     <Reference Include="$(GameDir)/BepInEx/interop/Unity.RenderPipelines*.dll" />
   </ItemGroup>
 </Project>

@@ -1,15 +1,17 @@
 # Hilfe
 
+Der erste Start des Spiels nach der Installation dauert ein paar Minuten und braucht eine Internetverbindung. Das ist normal, lass es fertig werden.
+
 Nach einem Update des Spiels öffnest du `Install` noch einmal. Um die Mod zu entfernen, schließ das Spiel und öffne `Uninstall`.
 
-Die Mod behält eine Kopie der Originaldateien, die etwa 600 MB braucht. In 4K kann sie die Auflösung der 3D-Grafik senken, um schneller zu werden. Mit Render Scale in den Einstellungen des Spiels kannst du sie wieder erhöhen.
+Install legt die Mod und BepInEx, das Programm, das sie lädt, in den Ordner des Spiels. Wenn du BepInEx schon hast, bleibt deins. Die Dateien des Spiels und deine Spielstände werden nicht verändert.
 
-Windows zeigt vielleicht eine Warnung, weil die Skripte nicht signiert sind. Wenn dein Virenscanner eine echte Bedrohung nennt, mach nicht weiter und [sag mir Bescheid](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Die Mod wählt die Auflösung der 3D-Grafik passend zu deiner Grafikkarte und deinem Bildschirm und vergrößert dann das Bild. In der Stufe `Custom` kannst du sie mit Render Scale selbst einstellen. Auf meinem PC in 4K sind 10 fps das Originalspiel in High, und 160 sind es mit 3D-Grafik in 1080p.
 
-Die Mac-Version hat noch niemand mit dem Spiel ausprobiert. Sie braucht [Python](https://www.python.org/downloads/), und macOS blockiert sie wahrscheinlich, bis du sie unter Datenschutz & Sicherheit erlaubst.
+Windows zeigt vielleicht eine Warnung, weil die Mod nicht signiert ist, und manche Virenscanner mögen BepInEx nicht, weil es Code in das Spiel lädt. Wenn deiner eine echte Bedrohung nennt, mach nicht weiter und [sag mir Bescheid](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Sie kann mit anderen Mods kollidieren, die Stadien oder Zuschauer verändern.
 
-Sie ist nicht offiziell und ändert Dateien des Spiels (nicht deine Spielstände). Die Lizenz des Spiels erlaubt das vielleicht nicht.
+Sie läuft nur unter Windows. Sie ist nicht offiziell, und die Lizenz des Spiels erlaubt sie vielleicht nicht.
 
 Größtenteils mit Claude geschrieben. Keine Verbindung zu Sports Interactive oder SEGA.

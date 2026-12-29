@@ -11,14 +11,17 @@ namespace FM27Smooth;
 public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
+    internal static string Folder;
     internal static ConfigEntry<bool> On;
-    internal static ConfigEntry<float> Scale;
+    internal static ConfigEntry<float> Scale, CardSpeed;
 
     public override void Load()
     {
         Logger = Log;
+        Folder = System.IO.Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
         On = Config.Bind("General", "On", true, "The FM27 Smooth switch of the game's graphics settings.");
-        Scale = Config.Bind("General", "RenderScale", 0f, "3D resolution while it is on, 0.4 to 1. 0 keeps the game's own Render Scale.");
+        Scale = Config.Bind("General", "RenderScale", 0f, "3D resolution while it is on, 0.4 to 1. 0: chosen for this graphics card and screen.");
+        CardSpeed = Config.Bind("General", "CardSpeed", 1f, "Speed of the graphics card, 1 being a Radeon 780M. Written by Install.");
         AddComponent<Driver>();
     }
 }
@@ -53,5 +56,5 @@ public sealed class Driver : MonoBehaviour
         }
     }
 
-    private void OnApplicationQuit() => Try(Look.Restore);
+    private void OnApplicationQuit() { Try(Look.Restore); Direct.Remove(); }
 }

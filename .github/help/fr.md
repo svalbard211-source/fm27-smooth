@@ -1,15 +1,17 @@
 # Aide
 
+Le premier lancement du jeu après l'installation prend quelques minutes et demande une connexion internet. C'est normal, laisse-le finir.
+
 Après une mise à jour du jeu, rouvre `Install`. Pour enlever le mod, ferme le jeu et ouvre `Uninstall`.
 
-Le mod garde une copie des fichiers d'origine, qui prend environ 600 Mo. En 4K, il peut baisser la résolution de la 3D pour gagner en vitesse. Tu peux la remonter avec Render Scale dans les préférences du jeu.
+Install ajoute dans le dossier du jeu le mod et BepInEx, le programme qui le charge. Si tu as déjà BepInEx, il garde le tien. Les fichiers du jeu et tes sauvegardes ne sont pas modifiés.
 
-Windows peut afficher un avertissement parce que les scripts ne sont pas signés. Si ton antivirus donne le nom d'une vraie menace, arrête-toi là et [dis-le moi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
+Le mod choisit la résolution de la 3D selon ta carte graphique et ton écran, puis agrandit l'image. Au niveau `Custom`, tu peux la régler toi-même avec Render Scale. Sur mon PC en 4K, 10 images par seconde, c'est le jeu d'origine en High, et 160, c'est avec la 3D calculée en 1080p.
 
-Personne n'a encore essayé la version Mac avec le jeu. Il faut [Python](https://www.python.org/downloads/), et macOS va sûrement la bloquer tant que tu ne l'as pas autorisée dans Confidentialité et sécurité.
+Windows peut afficher un avertissement parce que le mod n'est pas signé, et certains antivirus n'aiment pas BepInEx parce qu'il charge du code dans le jeu. Si le tien donne le nom d'une vraie menace, arrête-toi là et [dis-le moi](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).
 
 Ça peut se marcher dessus avec d'autres mods qui changent les stades ou le public.
 
-Ce n'est pas officiel et ça modifie les fichiers du jeu (pas tes sauvegardes). La licence du jeu peut l'interdire.
+Il ne marche que sur Windows. Ce n'est pas officiel, et la licence du jeu peut l'interdire.
 
 Écrit en grande partie avec Claude. Aucun lien avec Sports Interactive ni SEGA.

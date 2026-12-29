@@ -12,8 +12,5 @@ body:
   - type: input
     attributes: {label: Frames per second after}
     validations: {required: true}
-  - type: input
-    attributes: {label: Profile and 3D scale, description: Shown at the end of Install}
-    validations: {required: true}
   - type: textarea
     attributes: {label: Anything that looks wrong in the match}

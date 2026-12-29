@@ -1,22 +1,23 @@
 """Tests without any game file: everything here is made up on the spot."""
 import ast
 import contextlib
+import hashlib
 import io
 import json
 import os
-import plistlib
 import random
 import struct
-import subprocess
 import sys
 import unittest
+import zipfile
+import zlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
-from fm27smooth import SmoothError, cli, game, mesh, shaders, store, system, tuning, tweaks
+from fm27smooth import SmoothError, cards, cli, game, light, mesh, old, setup, shaders
+from fm27smooth import windows as system
 from fm27smooth.bundle import Bundle, lz4_compress, lz4_decompress
-from fm27smooth.system import mac
 
 
 def make_bundle(data, block=4096):
@@ -118,49 +119,26 @@ class Shaders(unittest.TestCase):
             shaders.lighten(content, fields, 100, {"programs": {"01" * 16: ["03" * 16, [], {}]}})
 
 
-class Values(unittest.TestCase):
-    def test_profiles_are_valid(self):
-        for name in tuning.ORDER:
-            for on_mac in (False, True):
-                values = tweaks.parse(tuning.settings(name, on_mac))
-                self.assertTrue(values, name)
-                if on_mac:
-                    self.assertFalse([f for f in tweaks.files_for(values) if f.startswith("shaders")])
-
-    def test_shader_list(self):
-        for name in (*tweaks.SHADERS, tweaks.LAST_SHADER):
-            changes = shaders.changes_for(name)
-            self.assertTrue(changes.get("programs") or changes.get("words"), name)
-            for checksum, (new, cuts, _) in changes.get("programs", {}).items():
-                self.assertEqual((len(checksum), len(new), len(cuts) % 2), (32, 32, 0))
-
-    def test_refuses_bad_values(self):
-        for bad in ({"nope": 1}, {"msaa": 3}, {"model_detail": 9}, {"msaa": "x"}, {"grass_distance": "nan"}):
-            with self.assertRaises(SmoothError):
-                tweaks.parse(bad)
-
-    def test_original_values_change_nothing(self):
-        self.assertEqual(tweaks.parse(tweaks.ORIGINALS), {})
-
-
-class Tuning(unittest.TestCase):
+class Cards(unittest.TestCase):
     def test_speed_of_a_card(self):
         for card, memory, expected in (
-                ("AMD Radeon 780M Graphics", 8, 1), ("AMD Radeon(TM) Graphics", 0.5, 0.45), ("Apple M2 Pro", 0, 2),
+                ("AMD Radeon 780M Graphics", 8, 1), ("AMD Radeon(TM) Graphics", 0.5, 0.45), ("unknown", 0, 1),
                 ("Intel(R) Iris(R) Xe Graphics", 1, 0.5), ("NVIDIA GeForce RTX 4060", 8, 3.7),
                 ("NVIDIA GeForce RTX 4060 Laptop GPU", 8, 3.7 * 0.75), ("AMD Radeon RX 6800M", 12, 5.5 * 0.75),
                 ("Intel(R) Arc(TM) A750 Graphics", 8, 4.3), ("NVIDIA GeForce GTX 1660 SUPER", 6, 2),
                 ("NVIDIA GeForce RTX 9999", 24, 5)):
-            self.assertAlmostEqual(tuning.speed_of(card, memory), expected, msg=card)
+            self.assertAlmostEqual(cards.speed_of(card, memory), expected, msg=card)
 
-    def test_as_measured_on_the_test_pc(self):
-        self.assertEqual(tuning.choose(160, 1, 3840, 2160), ("fast", 0.5))
 
-    def test_faster_card_gets_a_better_image(self):
-        for size in ((3840, 2160), (2560, 1440), (1920, 1080)):
-            rank = [tuning._choices(*size).index(tuning.choose(144, speed, *size)) for speed in (0.2, 1, 2, 4, 9, 40)]
-            self.assertEqual(rank, sorted(rank, reverse=True))
-            self.assertEqual(rank[-1], 0)
+class Recipes(unittest.TestCase):
+    def test_no_game_program_inside(self):
+        """Only positions and a few instructions: never a whole program of the game."""
+        for name in light.SHADERS:
+            programs = shaders.changes_for(name)["programs"]
+            self.assertTrue(programs)
+            for checksum, (new, cuts, words) in programs.items():
+                self.assertEqual((len(checksum), len(new), len(cuts) % 2), (32, 32, 0))
+                self.assertLess(sum(map(len, words.values())), 100)
 
 
 class FindTheGame(unittest.TestCase):
@@ -174,15 +152,12 @@ class FindTheGame(unittest.TestCase):
         f.write_text('"0" { "path"  "C:\\\\Steam" }\n"1" { "path" "D:\\\\Jeux vidéo" }', "utf8")
         self.assertEqual(list(map(str, game.steam_libraries(f))), ["C:\\Steam", "D:\\Jeux vidéo"])
 
-    def test_every_layout(self):
-        for data, bundles in (("fm_Data", "StandaloneWindows64"), ("fm_Data", "StandaloneOSXUniversal"),
-                              ("fm.app/Contents/Resources/Data", "StandaloneOSX")):
-            root = self.folder / bundles
-            make_game(root, data, bundles)
-            found = game.Game(root)
-            self.assertEqual(found.path("a.bundle"), root / data / "StreamingAssets/aa" / bundles / "a.bundle")
-            self.assertEqual(found.path(game.CATALOG), root / data / "StreamingAssets/aa/catalog.bin")
-            self.assertEqual(found.path("globalgamemanagers"), root / data / "globalgamemanagers")
+    def test_places(self):
+        make_game(self.folder)
+        found, data = game.Game(self.folder), self.folder / "fm_Data"
+        self.assertEqual(found.path("a.bundle"), data / "StreamingAssets/aa/StandaloneWindows64/a.bundle")
+        self.assertEqual(found.path(game.CATALOG), data / "StreamingAssets/aa/catalog.bin")
+        self.assertEqual(found.path("globalgamemanagers"), data / "globalgamemanagers")
 
     def test_steam_then_epic(self):
         make_game(self.folder / "epic game")
@@ -200,227 +175,166 @@ class FindTheGame(unittest.TestCase):
             game.Game(self.folder)
 
 
-class Mac(unittest.TestCase):
-    """What a Mac answers, read on any computer."""
-    DISPLAYS = [{"sppci_model": "Apple M2", "spdisplays_ndrvs": [
-        {"_spdisplays_pixels": "3840 x 2160", "_spdisplays_resolution": "1920 x 1080 @ 60.00Hz"},
-        {"_spdisplays_pixels": "3024 x 1964", "_spdisplays_resolution": "1512 x 982 @ 120.00Hz",
-         "spdisplays_main": "spdisplays_yes"}]}]
-
-    def test_reads_the_mac(self):
-        self.assertEqual(mac.parse_card(self.DISPLAYS), ("Apple M2", 0))
-        self.assertEqual(mac.parse_screen(self.DISPLAYS), (3024, 1964, 120))
-        self.assertEqual(mac.parse_card([{"sppci_model": "AMD Radeon Pro 5500M", "spdisplays_vram": "8 GB"}]),
-                         ("AMD Radeon Pro 5500M", 8))
-        self.assertIsNone(mac.parse_screen([{}]))
-
-
-@unittest.skipUnless(os.environ.get("CI") and sys.platform in ("win32", "darwin"), "only on a throwaway machine")
+@unittest.skipUnless(os.environ.get("CI") and sys.platform == "win32", "only on a throwaway machine")
 class ThisComputer(unittest.TestCase):
     def test_reads_the_computer(self):
-        if sys.platform == "darwin" and not mac._displays():
-            self.skipTest("this virtual Mac has no graphics chip")
         self.assertTrue(system.graphics_card()[0])
         self.assertFalse(system.game_running())
-        if sys.platform == "win32":
-            width, height, _ = system.screen()
-            self.assertTrue(200 < width < 20000 and 200 < height < 20000)
 
-    @unittest.skipUnless(sys.platform == "win32", "Windows")
-    def test_scale_on_windows(self):
-        import ctypes
+    def test_preferences(self):
         import winreg
-
-        from fm27smooth.system import windows
-        self.assertIsNone(system.preference(None, system.SCALE))
-        name = windows._stored_name(system.SCALE)
+        name = system._stored_name("CustomTier.RenderScale")
         self.assertEqual(name, "CustomTier.RenderScale_h588417600")  # as seen in the registry of a real PC
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, windows.PREFERENCES) as k:
-            ctypes.windll.advapi32.RegSetValueExW(ctypes.c_void_p(int(k)), name, 0, 4, struct.pack("<d", 0.5), 8)
-            winreg.SetValueEx(k, windows._stored_name(system.FRAME_RATE), 0, winreg.REG_DWORD, 60)
-        self.assertEqual(system.preference(None, system.SCALE), 0.5)
-        system.set_preference(None, system.SCALE, 0.65)
-        system.set_preference(None, system.FRAME_RATE, 240)
-        self.assertEqual(system.preference(None, system.SCALE), 0.65)
-        self.assertEqual(system.preference(None, system.FRAME_RATE), 240)
-        system.set_preference(None, system.FRAME_RATE, None)
-        self.assertIsNone(system.preference(None, system.FRAME_RATE))
-        self.assertEqual([windows._stored_name(n) for n in system.CUSTOM],
-                         ["CurrentQualityTierSave_h3058354026", "UnityGraphicsQuality_h1669003810",
-                          "CustomTier.MSAAQuality_h2824330817"])
-        self.assertEqual([windows._stored_name(n) for n in (*system.SIZE, system.USE_NATIVE)],
-                         ["Screenmanager Resolution Width_h182942802", "Screenmanager Resolution Height_h2627697771",
-                          "Screenmanager Resolution Use Native_h1405027254"])
-
-    @unittest.skipUnless(sys.platform == "darwin", "Mac")
-    def test_scale_on_mac(self):
-        with TemporaryDirectory() as folder:
-            root, domain = Path(folder), "com.example.fm27smooth.test"
-            make_game(root, "fm.app/Contents/Resources/Data", "StandaloneOSX")
-            (root / "fm.app/Contents/Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier": domain}))
-            self.assertIsNone(system.preference(game.Game(root), system.SCALE))
-            subprocess.run(["defaults", "write", domain, system.SCALE, "-float", "0.5"], check=True)
-            self.addCleanup(subprocess.run, ["defaults", "delete", domain])
-            subprocess.run(["defaults", "write", domain, system.FRAME_RATE, "-int", "60"], check=True)
-            for name, before, after in ((system.SCALE, 0.5, 0.65), (system.FRAME_RATE, 60, 240)):
-                self.assertEqual(system.preference(game.Game(root), name), before)
-                system.set_preference(game.Game(root), name, after)
-                self.assertAlmostEqual(system.preference(game.Game(root), name), after)
-                system.set_preference(game.Game(root), name, None)
-                self.assertIsNone(system.preference(game.Game(root), name))
+        system.set_preference("CustomTier.RenderScale", 0.5)
+        system.set_preference("CustomTier.FrameRate", 240)
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, system.PREFERENCES) as key:
+            self.assertEqual(winreg.QueryValueEx(key, system._stored_name("CustomTier.FrameRate"))[0], 240)
+        for preference in ("CustomTier.RenderScale", "CustomTier.FrameRate"):
+            system.set_preference(preference, None)
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, system.PREFERENCES) as key, \
+                self.assertRaises(FileNotFoundError):
+            winreg.QueryValueEx(key, name)
 
 
 class InstallAndUninstall(unittest.TestCase):
-    """The real store with one fake game file: a bundle whose value at 5000 is 50.0."""
+    """A made-up game folder and a made-up BepInEx, with the real commands."""
 
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        root, self.backup = Path(folder.name, "game"), Path(folder.name, "backup")
-        make_game(root)
-        self.game = game.Game(root)
-        self.pitch, self.catalog = self.game.path(tweaks.PITCH), self.game.path(game.CATALOG)
-        self.write_game(b"a")
-        self.replace(tweaks, "_EDITS", {tweaks.PITCH: lambda bundle, ed, v: ed.swap(
-            5000, "<f", 50.0, v.get("grass_distance", 50.0), "grass_distance")})
+        self.root, self.files, self.data = (Path(folder.name, name) for name in ("game", "files", "appdata"))
+        make_game(self.root)
+        self.files.mkdir()
+        (self.files / "FM27Smooth.dll").write_bytes(b"switch")
+        with zipfile.ZipFile(self.files / "BepInEx.zip", "w") as z:
+            for name in (*setup._LOADER_ITEMS[:4], "dotnet/coreclr.dll", setup.LOADER.as_posix()):
+                z.writestr(name, name)
+        self.source = self.root / "fm_Data" / light.ASSETS
+        self.source.write_bytes(b"assets")
+        self.replace(setup, "LOADER_SHA256", hashlib.sha256((self.files / "BepInEx.zip").read_bytes()).hexdigest())
+        self.made = {"a.bundle": b"light"}
+        self.replace(light, "make", lambda game, log: [(light.ASSETS, self.made)])
+        self.replace(system, "game_running", lambda: False)
+        self.replace(system, "graphics_card", lambda: ("NVIDIA GeForce RTX 4060", 8))
+        self.replace(system, "app_data", lambda: self.data)
+        self.replace(cli, "_speaks_french", lambda: False)
 
     def replace(self, target, name, value):
         patch = mock.patch.object(target, name, value)
         patch.start()
         self.addCleanup(patch.stop)
 
-    def write_game(self, letter):
-        data = bytearray(letter * 9000)
-        struct.pack_into("<f", data, 5000, 50.0)
-        raw = make_bundle(bytes(data))
-        self.pitch.write_bytes(raw)
-        self.catalog.write_bytes(b"head" + store._entry(raw) + b"tail")
+    def run_command(self, command):
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
+            code = cli.main(["--game", str(self.root), "--files", str(self.files), command])
+        return code, text.getvalue()
 
-    def files(self):
-        return self.pitch.read_bytes(), self.catalog.read_bytes()
-
-    def store(self):
-        return store.Store(self.game, self.backup)
-
-    def check(self, value):
-        pitch, catalog = self.files()
-        self.assertAlmostEqual(struct.unpack_from("<f", Bundle(pitch).data, 5000)[0], value)
-        self.assertEqual(catalog.count(store._entry(pitch)), 1)
-
-    def test_on_and_off(self):
-        before, saved = self.files(), {"CurrentQualityTierSave": 0, system.FRAME_RATE: 60}
-        preferences = dict(saved)
-
-        def set_preference(game, name, value):
-            preferences[name] = value
-            if value is None:
-                del preferences[name]
-        self.replace(system, "preference", lambda game, name: preferences.get(name))
-        self.replace(system, "set_preference", set_preference)
-        self.replace(system, "game_running", lambda: False)
-        self.replace(system, "graphics_card", lambda: ("AMD Radeon 780M Graphics", 8))
-        self.replace(system, "screen", lambda: (3840, 2160, 160))
-        self.replace(tuning, "PROFILES", {"fast": {"grass_distance": 5}})
-        self.replace(cli, "_speaks_french", lambda: False)
-
-        def run(command):
-            text = io.StringIO()
-            with contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
-                code = cli.main(["--game", str(self.game.folder), "--backup", str(self.backup), command])
-            return code, text.getvalue()
-        self.assertEqual(run("off")[0], 0)  # nothing to undo
-        self.assertEqual(run("on")[0], 0)
-        self.check(5)
-        self.assertEqual(preferences, {**system.CUSTOM, system.SCALE: 0.5, system.FRAME_RATE: 240})
-        preferences[system.FRAME_RATE] = -1  # changed in the game
-        self.assertEqual(run("on")[0], 0)
-        self.assertEqual(preferences[system.FRAME_RATE], -1)
-        with mock.patch.object(system, "game_running", lambda: True):
-            self.assertIn("is open", run("off")[1])
-        self.assertEqual(run("off")[0], 0)
-        self.assertEqual((self.files(), preferences), (before, saved))
-
-    def test_size_chosen_in_the_game(self):
-        for native, width, height, expected in ((0, 1920, 1080, (1920, 1080)), (1, 1920, 1080, (3840, 2160)),
-                                                (None, None, None, (3840, 2160)), (0, 5120, 2880, (3840, 2160))):
-            values = dict(zip((system.USE_NATIVE, *system.SIZE), (native, width, height)))
-            with mock.patch.object(system, "preference", lambda game, name, values=values: values[name]):
-                self.assertEqual(tuple(cli._image_size(self.store(), 3840, 2160)), expected)
-
-    def test_choices_on_the_command_line(self):
-        self.replace(system, "preference", lambda game, name: 0.8)
-        self.replace(system, "set_preference", lambda game, name, value: None)
-        self.replace(system, "game_running", lambda: False)
-        self.replace(system, "screen", lambda: (3840, 2160, 160))
-
-        def run(*words):
-            with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
-                return cli.main(["--game", str(self.game.folder), "--backup", str(self.backup), *words])
-        self.replace(tuning, "PROFILES", {"quality": {"grass_distance": 20}, "fast": {"grass_distance": 5}})
-        self.assertEqual(run("on", "--profile", "fast", "--scale", "0.5", "--set", "grass_distance=99"), 1)
-        self.assertEqual(run("on", "--profile", "quality", "--scale", "0.5", "--set", "grass_distance=30"), 0)
-        self.check(30)
-        self.assertEqual(run("status"), 0)
-        self.assertEqual(run("off"), 0)
-        self.check(50)
+    def content(self):
+        return {p.relative_to(self.root).as_posix(): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
     def test_round_trip(self):
-        before = self.files()
-        self.store().install({"grass_distance": 20})
-        self.check(20)
-        self.assertEqual(self.store().status(), "installed")
-        self.store().install({"grass_distance": 10})
-        self.check(10)
-        self.store().uninstall()
-        self.assertEqual(self.files(), before)
-        self.assertEqual(self.store().status(), "original")
+        before = self.content()
+        self.assertEqual(self.run_command("install")[0], 0)
+        now, plugin = self.content(), setup.PLUGIN.as_posix() + "/"
+        self.assertEqual({k: now[k] for k in before}, before)  # no file of the game changes
+        self.assertEqual((now[plugin + "FM27Smooth.dll"], now[plugin + "a.bundle"]), (b"switch", b"light"))
+        self.assertEqual(now[plugin + "made-from.txt"], b"a.bundle\tfm_Data/globalgamemanagers.assets\t6")
+        self.assertIn(b"CardSpeed = 3.7", now[setup.SETTINGS.as_posix()])
+        self.assertIn(b"Enabled = false", now["BepInEx/config/BepInEx.cfg"])
+        (self.root / "BepInEx/interop").mkdir()  # made by the game's first start
+        self.assertEqual(self.run_command("uninstall")[0], 0)
+        self.assertEqual(self.content(), before)
+        self.assertFalse((self.root / "BepInEx").exists())
+        self.assertIn("not installed", self.run_command("uninstall")[1])
 
-    def test_game_update_is_detected(self):
-        self.store().install({"grass_distance": 20})
-        self.write_game(b"b")
-        after_update = self.files()
-        self.assertEqual(self.store().status(), "changed")
-        self.store().uninstall()  # must not bring the old version back
-        self.assertEqual(self.files(), after_update)
-        self.store().install({"grass_distance": 20})
-        self.check(20)
-        self.store().uninstall()
-        self.assertEqual(self.files(), after_update)
+    def test_install_again(self):
+        self.run_command("install")
+        settings = self.root / setup.SETTINGS
+        settings.write_text("[General]\n\nOn = false\nCardSpeed = 1\n")
+        self.made = {"b.bundle": b"new"}
+        self.assertEqual(self.run_command("install")[0], 0)
+        self.assertEqual(settings.read_text(), "[General]\n\nOn = false\nCardSpeed = 3.7\n")
+        self.assertEqual({p.name for p in (self.root / setup.PLUGIN).iterdir()},
+                         {"FM27Smooth.dll", "installed.json", "made-from.txt", "b.bundle"})
+        self.run_command("uninstall")
+        self.assertFalse((self.root / "BepInEx").exists())
 
-    def test_other_mod_is_left_alone(self):
-        self.store().install({"grass_distance": 20})
-        self.pitch.write_bytes(b"other mod")
-        before = self.files()
-        for action in (lambda: self.store().install({"grass_distance": 10}), self.store().uninstall):
-            with self.assertRaises(SmoothError):
-                action()
-        self.assertEqual(self.files(), before)
+    def test_other_mods_keep_working(self):
+        self.run_command("install")
+        other = self.root / "BepInEx/plugins/Other.dll"
+        other.write_bytes(b"other")
+        self.assertIn("Other.dll", self.run_command("uninstall")[1])
+        self.assertTrue(other.exists() and (self.root / "winhttp.dll").exists())
+        self.assertFalse((self.root / setup.PLUGIN).exists())
 
-    def test_other_catalog_changes_are_kept(self):
-        self.store().install({"grass_distance": 20})
-        c = self.catalog
-        c.write_bytes(c.read_bytes() + b"other mod")
-        self.store().uninstall()
-        self.assertTrue(c.read_bytes().endswith(b"tailother mod"))
-        self.check(50)
+    def test_bepinex_of_the_player_is_never_touched(self):
+        for name in ("winhttp.dll", setup.LOADER, "BepInEx/config/BepInEx.cfg"):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_bytes(b"theirs")
+        before = self.content()
+        self.assertEqual(self.run_command("install")[0], 0)
+        self.assertEqual({k: v for k, v in self.content().items() if k in before}, before)
+        self.run_command("uninstall")
+        self.assertEqual(self.content(), before)
 
-    def test_failed_write_changes_nothing(self):
-        before, real = self.files(), store._write
+    def test_another_loader_is_refused(self):
+        (self.root / "winhttp.dll").write_bytes(b"something else")
+        before = self.content()
+        self.assertEqual(self.run_command("install")[0], 1)
+        self.assertEqual(self.content(), before)
 
-        def broken(path, data):
-            if path.name == "catalog.bin":
-                raise OSError("disk full")
+    def test_stopped_half_way(self):
+        before, real = self.content(), setup._write
+
+        def full(path, data):
+            if path.name == "coreclr.dll":
+                raise PermissionError(13, "refused", str(path))
             real(path, data)
-        with mock.patch.object(store, "_write", broken), self.assertRaises(SmoothError):
-            self.store().install({"grass_distance": 20})
-        self.assertEqual(self.files(), before)
+        with mock.patch.object(setup, "_write", full):
+            self.assertEqual(self.run_command("install")[0], 1)
+        self.assertFalse((self.root / "winhttp.dll").exists())  # the game starts as usual
+        self.assertEqual(self.run_command("uninstall")[0], 0)
+        self.assertEqual(self.content(), before)
 
-    def test_crash_between_two_files(self):
-        before = self.files()
-        self.store().install({"grass_distance": 20})
-        self.catalog.write_bytes(before[1])  # as if power was lost here
-        self.store().uninstall()
-        self.assertEqual(self.files(), before)
+    def test_damaged_download(self):
+        (self.files / "BepInEx.zip").write_bytes(b"cut")
+        before = self.content()
+        self.assertIn("damaged", self.run_command("install")[1])
+        self.assertEqual(self.content(), before)
+
+    def test_game_open(self):
+        with mock.patch.object(system, "game_running", lambda: True):
+            self.assertIn("is open", self.run_command("install")[1])
+
+    def test_newer_game(self):
+        self.replace(light, "make", lambda game, log: [(light.ASSETS, SmoothError("unknown"))])
+        code, text = self.run_command("install")
+        self.assertEqual(code, 0)
+        self.assertIn("newer than FM27 Smooth", text)
+
+    def test_version_1_0_is_undone(self):
+        """That version changed the game files. `known`: what it wrote; `entries`: matching parts of the catalog."""
+        def entry(raw):
+            return struct.pack("<II", zlib.crc32(Bundle(raw).data), len(raw))
+        found = game.Game(self.root)
+        name, original, changed = "a.bundle", make_bundle(b"original" * 900), make_bundle(b"modified" * 900)
+        found.path(name).write_bytes(changed)
+        found.path(game.CATALOG).write_bytes(b"head" + entry(changed) + b"tail")
+        folder = found.backup_folder()
+        (folder / "originals").mkdir(parents=True)
+        (folder / "originals" / name).write_bytes(original)
+        (folder / "state.json").write_text(json.dumps({
+            "files": {name: {"original": old._sha(original), "known": [old._sha(changed)],
+                             "entries": [entry(original).hex(), entry(changed).hex()]}},
+            "preferences": {"CustomTier.RenderScale": None}}))
+        preferences = {}
+        self.replace(system, "set_preference", preferences.__setitem__)
+        self.assertEqual(self.run_command("install")[0], 0)
+        self.assertEqual(found.read(name), original)
+        self.assertEqual(found.read(game.CATALOG), b"head" + entry(original) + b"tail")
+        self.assertEqual(preferences, {"CustomTier.RenderScale": None})
+        self.assertFalse(folder.exists())
 
 
 class Promises(unittest.TestCase):

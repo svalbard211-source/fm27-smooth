@@ -85,6 +85,7 @@ class SerializedFile:
                 o += 4 + 4 * deps
             types.append((class_id, nodes))
         count, = struct.unpack_from(en + "I", b, o)
+        self._count_at = o
         o += 4
         self.objects = []
         for _ in range(count):
@@ -123,6 +124,30 @@ class SerializedFile:
             at, = struct.unpack_from(self.endian + "Q", new, o.entry + 8)
             struct.pack_into(self.endian + "Q", new, o.entry + 8, at + moved)
         return bytes(new)
+
+    def add(self, new):
+        """A new file with more objects: (object of the same type, content). Only for a file that starts at 0.
+
+        They get the path ids that follow the highest one.
+        """
+        d, en = self.data, self.endian
+        header, data_at = struct.unpack_from(">I", d, 20)[0], struct.unpack_from(">Q", d, 32)[0]
+        table_end = self.objects[-1].entry + 24
+        path_id = max(o.path_id for o in self.objects)
+        if self.objects[-1].path_id != path_id:  # the game looks for them in order
+            raise SmoothError("A game file has an unknown layout.")
+        entries, contents = b"", bytearray(d[data_at:])
+        for number, (model, content) in enumerate(new, 1):
+            contents += bytes(-len(contents) % 16)
+            kind, = struct.unpack_from(en + "I", d, model.entry + 20)
+            entries += struct.pack(en + "qQII", path_id + number, len(contents), len(content), kind)
+            contents += content
+        head = bytearray(d[:table_end]) + entries + d[table_end:48 + header]
+        struct.pack_into(en + "I", head, self._count_at, len(self.objects) + len(new))
+        struct.pack_into(">I", head, 20, len(head) - 48)
+        head += bytes(-len(head) % 16)
+        struct.pack_into(">QQ", head, 24, len(head) + len(contents), len(head))
+        return bytes(head + contents)
 
     def names(self):
         """Path id -> (name, object, offset after the name) for scripts stored without field names."""

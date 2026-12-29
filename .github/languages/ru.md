@@ -1,6 +1,6 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-[Скачать](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [Другие языки](README.md)
+[Скачать (Windows)](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [Другие языки](README.md)
 
 FM27 Smooth — мод для повышения производительности Football Manager 27. Он упрощает 3D (освещение, тени), чтобы матчи шли быстрее.
 
@@ -10,10 +10,10 @@ FM27 Smooth — мод для повышения производительно�
 
 1. [Скачай zip](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) и распакуй его
 2. Убедись, что игра закрыта
-3. Открой `Install` в распакованной папке (на Mac он в папке `Mac`) и подожди несколько минут, пока не появится сообщение, что мод установлен
+3. Открой `Install` в распакованной папке и подожди несколько минут, пока не появится сообщение, что мод установлен
 
 ## В игре
 
-Мод меняет уровень `Custom`, который уже есть в игре. Чтобы играть с модом, открой настройки игры и поставь Graphics Quality на `Custom`. `High` выглядит почти как оригинальная игра, и переключаться между ними можно прямо во время матча, без перезапуска. Если поднять Render Scale, картинка станет чётче, но игра медленнее.
+Открой настройки игры: у FM27 Smooth есть свой переключатель, прямо над Graphics Quality. Им можно пользоваться и во время матча.
 
 Если что-то не работает, загляни на [страницу помощи](../help/ru.md). Ещё можно [прислать мне отзыв](https://github.com/svalbard211-source/fm27-smooth/issues/new/choose).

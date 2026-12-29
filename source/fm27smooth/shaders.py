@@ -8,6 +8,7 @@ recognised by the checksum it carries (DXBC, the Direct3D format). Positions cou
 
 Nothing is moved: a program keeps its length. No game code is stored in this project.
 """
+import base64
 import json
 import struct
 from pathlib import Path
@@ -46,6 +47,14 @@ def lighten(shader, fields, base, changes):
                     raise SmoothError(_UNKNOWN)
                 struct.pack_into("<I", data, at, word)
                 changed = True
+        if i == 0 and changes.get("replace"):
+            size_all_at, size_all = value("decompressedLengths[0].data[0].data")
+            if len(data) != size_all:
+                raise SmoothError(_UNKNOWN)
+            for n, code in changes["replace"].items():
+                _replace_program(data, int(n), base64.b64decode(code))
+            struct.pack_into("<I", new, size_all_at, len(data))
+            changed = True
         if changed:
             packed = lz4_compress(bytes(data))
         struct.pack_into("<I", new, offset_at, len(blob))
@@ -56,6 +65,27 @@ def lighten(shader, fields, base, changes):
     struct.pack_into("<I", new, length_at, len(blob))
     rest = blob_at + ((length + 3) & ~3)
     return bytes(new[:blob_at]) + blob + bytes(-len(blob) % 4) + shader[rest:]
+
+
+def _replace_program(data, n, code):
+    """Write one whole program, ours, at the end; the table at the start then points to it."""
+    entry = 4 + 12 * n
+    offset, length, segment = struct.unpack_from("<III", data, entry)
+    if segment:
+        raise SmoothError(_UNKNOWN)
+    old = bytes(data[offset:offset + length])
+    start = old.find(b"DXBC")
+    size = struct.unpack_from("<I", old, start + 24)[0]
+    at = next((k for k in range(28, start + 1, 4)
+               if struct.unpack_from("<I", old, k)[0] == start + size - k - 4), None)
+    if start < 0 or at is None:
+        raise SmoothError(_UNKNOWN)
+    end = (start + size + 3) & ~3
+    new = old[:at] + struct.pack("<I", start - at - 4 + len(code)) + old[at + 4:start] + code
+    new += bytes(-len(new) % 4) + old[end:]
+    data += bytes(-len(data) % 4)
+    struct.pack_into("<II", data, entry, len(data), len(new))
+    data += new
 
 
 def _cut_programs(data, programs, todo):
