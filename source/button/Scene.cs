@@ -17,6 +17,7 @@ internal static class Scene
     private const int OnPitch = 128; // drawing layer that the goals and the ball already have
     private static readonly List<System.Action> Undo = new();
     private static readonly HashSet<int> Seen = new();
+    private const float Faint = 3000; // half of what they give at night
     private static float _next, _calm;
     private static bool _used;
 
@@ -24,12 +25,12 @@ internal static class Scene
     {
         float now = Time.unscaledTime;
         if (!_used) { _used = true; _calm = now + 10; _next = 0; }
+        Floodlights();
         if (now < _next) return;
-        _next = now + (now < _calm ? 1 : 10);
+        bool calm = now >= _calm;
+        _next = now + (calm ? 30 : 1);
+        if (Seen.Add(calm ? -1 : -2)) Sun.Shadows(); // at once, then when the stadium is complete
 
-        var lights = GameObject.Find("MatchPlaybackController/MatchComponents/Stadium/MatchLights");
-        if (lights != null)
-            for (int i = 0; i < lights.transform.childCount; i++) Floodlight(lights.transform.GetChild(i).gameObject);
         if (Seen.Add(0)) Ground();
 
         for (int s = 0; s < SceneManager.sceneCount; s++)
@@ -41,39 +42,78 @@ internal static class Scene
         }
     }
 
+    /// <summary>The game has just changed its settings: look often again for a while.</summary>
+    internal static void Again() { Seen.Remove(-1); _calm = Time.unscaledTime + 10; _next = 0; }
+
     internal static void Restore()
     {
         _used = false;
+        GiveBackFloodlights();
         foreach (var undo in Undo) undo();
         Undo.Clear();
         Seen.Clear();
     }
 
-    private static void Floodlight(GameObject o)
+    private sealed class Lamp
     {
-        var light = o.GetComponent<Light>();
-        var data = o.GetComponent<UniversalAdditionalLightData>();
-        if (light == null || data == null || !Seen.Add(light.GetInstanceID())) return;
-        var shadows = light.shadows;
-        if (!o.name.EndsWith("(Fill)")) // the main light of each corner
+        internal Light Light;
+        internal UniversalAdditionalLightData Data;
+        internal bool Main; // the main light of each corner, as opposed to its "(Fill)"
+        internal LightShadows Shadows;
+        internal LightShadows? Given;
+        internal int Layers, Tier;
+    }
+
+    private static readonly List<Lamp> Lamps = new();
+
+    /// <summary>The game sets its floodlights again when the Graphics Quality changes: checked every time.</summary>
+    private static void Floodlights()
+    {
+        if (Lamps.Count > 0 && Lamps[0].Light == null) Lamps.Clear(); // another stadium
+        if (Lamps.Count == 0)
         {
-            light.shadows = LightShadows.None;
-            Undo.Add(() => { if (light != null) light.shadows = shadows; });
-            return;
+            var lights = GameObject.Find("MatchPlaybackController/MatchComponents/Stadium/MatchLights");
+            if (lights == null) return;
+            for (int i = 0; i < lights.transform.childCount; i++)
+            {
+                var o = lights.transform.GetChild(i).gameObject;
+                var light = o.GetComponent<Light>();
+                var data = o.GetComponent<UniversalAdditionalLightData>();
+                if (light == null || data == null) continue;
+                Lamps.Add(new Lamp { Light = light, Data = data, Main = !o.name.EndsWith("(Fill)"), Shadows = light.shadows,
+                    Layers = light.renderingLayerMask, Tier = data.m_AdditionalLightsShadowResolutionTier });
+            }
         }
-        int layers = light.renderingLayerMask, tier = data.m_AdditionalLightsShadowResolutionTier;
-        light.shadows = LightShadows.Soft;
-        light.renderingLayerMask = OnPitch;
-        data.m_CustomShadowLayers = true;
-        data.m_AdditionalLightsShadowResolutionTier = 0;
-        Undo.Add(() =>
+        foreach (var lamp in Lamps)
         {
-            if (light == null || data == null) return;
-            light.shadows = shadows;
-            light.renderingLayerMask = layers;
-            data.m_CustomShadowLayers = false;
-            data.m_AdditionalLightsShadowResolutionTier = tier;
-        });
+            if (lamp.Light == null) continue;
+            // By day the floodlights are too faint for their shadows to be seen.
+            var wanted = lamp.Main || lamp.Light.intensity < Faint ? LightShadows.None : LightShadows.Soft;
+            if (lamp.Light.shadows != wanted)
+            {
+                if (lamp.Light.shadows != lamp.Given) lamp.Shadows = lamp.Light.shadows;
+                lamp.Light.shadows = wanted;
+            }
+            lamp.Given = wanted;
+            if (lamp.Main) continue;
+            lamp.Light.renderingLayerMask = OnPitch;
+            lamp.Data.m_CustomShadowLayers = true;
+            lamp.Data.m_AdditionalLightsShadowResolutionTier = 0;
+        }
+    }
+
+    private static void GiveBackFloodlights()
+    {
+        foreach (var lamp in Lamps)
+        {
+            if (lamp.Light == null) continue;
+            lamp.Light.shadows = lamp.Shadows;
+            if (lamp.Main) continue;
+            lamp.Light.renderingLayerMask = lamp.Layers;
+            lamp.Data.m_CustomShadowLayers = false;
+            lamp.Data.m_AdditionalLightsShadowResolutionTier = lamp.Tier;
+        }
+        Lamps.Clear();
     }
 
     /// <summary>Drawn after the pitch and the stands, the hidden part of the ground costs nothing.</summary>

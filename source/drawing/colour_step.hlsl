@@ -1,5 +1,5 @@
-// The colour step of the image: glow, vignette and colour tables as the game does them, plus smooth edges,
-// sharpness and exposure in the same pass, so one full-screen pass less.
+// The colour step of the image: glow, vignette and colour tables as the game does them, plus smooth edges
+// and sharpness in the same pass, so one full-screen pass less.
 // The switch asks for the extra part with the size of the colour table: 33 instead of the game's 32.
 // 34 asks for smooth edges only.
 cbuffer G : register(b0) { float4 c[147]; };
@@ -81,6 +81,6 @@ float4 main(float4 p : SV_Position, float2 uv : TEXCOORD0) : SV_Target
         g = lerp(g, lookup(user_table, g, c[138].xyz), c[138].w);
         o = g <= 0.04045 ? g / 12.92 : pow(abs((g + 0.055) / 1.055), 2.4);
     }
-    if (ours) o = o * GAIN / (1 + o * (GAIN - 1)); else if (!extra) o = lerp(raw, o, al);
+    if (!extra) o = lerp(raw, o, al);
     return float4(o, al);
 }

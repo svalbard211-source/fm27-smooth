@@ -12,7 +12,7 @@ public sealed class Plugin : BasePlugin
 {
     internal static ManualLogSource Logger;
     internal static string Folder;
-    internal static ConfigEntry<bool> On;
+    internal static ConfigEntry<bool> On, Sharper;
     internal static ConfigEntry<float> Scale, CardSpeed;
 
     public override void Load()
@@ -20,8 +20,10 @@ public sealed class Plugin : BasePlugin
         Logger = Log;
         Folder = System.IO.Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
         On = Config.Bind("General", "On", true, "The FM27 Smooth switch of the game's graphics settings.");
+        Sharper = Config.Bind("General", "Sharper", false, "The Sharper image switch: about a quarter fewer frames, a more detailed match.");
         Scale = Config.Bind("General", "RenderScale", 0f, "3D resolution while it is on, 0.4 to 1. 0: chosen for this graphics card and screen.");
         CardSpeed = Config.Bind("General", "CardSpeed", 1f, "Speed of the graphics card, 1 being a Radeon 780M. Written by Install.");
+        Changes.Watch();
         AddComponent<Driver>();
     }
 }
@@ -39,8 +41,17 @@ public sealed class Driver : MonoBehaviour
     {
         float now = Time.unscaledTime;
         if (now >= _nextButton) { _nextButton = now + 0.5f; Try(Button.Refresh); }
+        if (Changes.Happened) { Changes.Happened = false; _nextLook = now; Programs.Again(); Scene.Again(); }
         if (now >= _nextLook) { _nextLook = now + 1f; Try(Look.Refresh); }
+        Try(Each);
     }
+
+    private static readonly Action Each = () =>
+    {
+        bool used = Look.Applied && Look.InMatch;
+        if (used) { Sun.Update(); ImageSize.Frame(Time.unscaledDeltaTime); }
+        Exposure.Update(used && Look.OwnExposure && Programs.HasLastSteps);
+    };
 
     /// <summary>After a few errors the mod gives the original look back and stops.</summary>
     private void Try(Action action)

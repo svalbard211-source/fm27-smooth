@@ -16,11 +16,30 @@ internal static class Look
 {
     private static UniversalRenderPipelineAsset _original, _copy;
     private static float _lodBias, _meshLod;
+    private static int _limit;
+    private const string Mark = " (FM27 Smooth)";
+    private static readonly Dictionary<int, UniversalRenderPipelineAsset> Originals = new(); // per Graphics Quality
+    internal static bool Applied => _original != null;
+    internal static bool InMatch;
+    /// <summary>Whether this Graphics Quality sets the exposure by itself, and darkens the shade.</summary>
+    internal static bool OwnExposure { get; private set; }
+    internal static bool SoftSun { get; private set; }
+
+    /// <summary>The name of the game's own render settings, for the Graphics Quality chosen.</summary>
+    internal static string Level
+    {
+        get
+        {
+            var name = _original != null ? _original.name : QualitySettings.renderPipeline?.name ?? "";
+            return name.Replace(Mark, "");
+        }
+    }
 
     internal static void Refresh()
     {
         // Only while a match is shown in 3D: the menus of the game are left alone.
-        bool match = Plugin.On.Value && MatchShown();
+        bool match = Plugin.On.Value && Changes.Watched && MatchShown();
+        InMatch = match || MatchShown();
         if (!match) { Restore(); return; }
         // The game draws its interface in a separate picture, then lays it over the match: two more 4K steps.
         if (!_interfaceDirect) Interface(true);
@@ -28,23 +47,36 @@ internal static class Look
         Direct.Set(true);
         var current = QualitySettings.renderPipeline?.TryCast<UniversalRenderPipelineAsset>();
         if (current == null) return;
+        int level = QualitySettings.GetQualityLevel();
+        if (_copy == null && current.name.EndsWith(Mark))
+        {
+            // A copy left behind: put the game's own settings back first.
+            if (!Originals.TryGetValue(level, out var own) || own == null) return;
+            QualitySettings.renderPipeline = current = own;
+        }
         Programs.Use();
+        Sun.Find();
         Scene.Use();
         Crowd.Use();
         if (_copy == null || current.Pointer != _copy.Pointer)
         {
             // First time, or the player chose another Graphics Quality.
             if (_original != null) Forget();
-            _original = current;
+            _original = Originals[level] = current;
             _copy = Copy(current);
+            Sun.Again();
             _lodBias = QualitySettings.lodBias;
             _meshLod = QualitySettings.meshLodThreshold;
+            _limit = 0;
             QualitySettings.renderPipeline = _copy;
             Plugin.Logger.LogInfo("On, over " + current.name);
         }
         Lighten(_copy);
         Smoothing(Programs.HasLastSteps);
         QualitySettings.lodBias = Mathf.Min(_lodBias, 1f);
+        // Some levels stop at 60 images per second. The player's own limit in Custom is kept when it is higher.
+        int limit = Application.targetFrameRate, screen = (int)System.Math.Ceiling(Screen.currentResolution.refreshRateRatio.value);
+        if (limit > 0 && limit < screen) { _limit = limit; Application.targetFrameRate = screen; }
         QualitySettings.meshLodThreshold = 100f; // simpler stewards and photographers
     }
 
@@ -101,9 +133,20 @@ internal static class Look
         Direct.Set(false);
         Programs.Restore();
         Scene.Restore();
+        Exposure.Restore();
+        Sun.Restore();
+        ImageSize.Again();
         Crowd.Restore();
         Smoothing(false);
         if (_interfaceDirect) Interface(false);
+        if (_original == null) return;
+        Plugin.Logger.LogInfo("Off, back to " + _original.name);
+        GiveBack();
+    }
+
+    /// <summary>Puts the game's own render settings back in place, and nothing else.</summary>
+    internal static void GiveBack()
+    {
         if (_original == null) return;
         var current = QualitySettings.renderPipeline;
         if (current != null && _copy != null && current.Pointer == _copy.Pointer)
@@ -111,14 +154,14 @@ internal static class Look
             QualitySettings.renderPipeline = _original;
             QualitySettings.lodBias = _lodBias;
             QualitySettings.meshLodThreshold = _meshLod;
+            if (_limit > 0) Application.targetFrameRate = _limit;
         }
-        Plugin.Logger.LogInfo("Off, back to " + _original.name);
+        _limit = 0;
         Forget();
     }
 
     private static void Forget()
     {
-        ImageSize.Forget();
         foreach (var o in Owned) if (o != null) Object.Destroy(o);
         Owned.Clear();
         _copy = _original = null;
@@ -127,7 +170,8 @@ internal static class Look
     private static UniversalRenderPipelineAsset Copy(UniversalRenderPipelineAsset source)
     {
         var copy = Own(Object.Instantiate(source));
-        copy.name = source.name + " (FM27 Smooth)";
+        copy.name = source.name + Mark;
+        OwnExposure = SoftSun = false;
         // The original keeps its own list of renderers.
         var renderers = new Il2CppReferenceArray<ScriptableRendererData>(source.m_RendererDataList.Length);
         for (int i = 0; i < renderers.Length; i++)
@@ -139,6 +183,8 @@ internal static class Look
             {
                 var feature = data.m_RendererFeatures[k];
                 var kind = feature == null ? "" : feature.GetIl2CppType().Name;
+                if (kind == "BeautifyRendererFeature") OwnExposure = feature.isActive;
+                if (kind == "UmbraRenderFeature") SoftSun = feature.isActive;
                 if (kind != "DecalRendererFeature" && kind != "ColorblindRendererFeature")
                 {
                     data.m_RendererFeatures.RemoveAt(k);
@@ -193,9 +239,9 @@ internal static class Look
     /// <summary>Repeated while it is on, because the game sets some of these again when a match starts.</summary>
     private static void Lighten(UniversalRenderPipelineAsset a)
     {
-        a.renderScale = ImageSize.Scale(a, _original);
+        a.renderScale = ImageSize.Scale(_original);
         a.msaaSampleCount = 1;
-        a.shadowDistance = Mathf.Min(a.shadowDistance, 60f);
+        a.shadowDistance = Mathf.Min(_original.shadowDistance, Sun.Shines ? 200f : 60f);
         a.shadowCascadeCount = 1;
         a.maxAdditionalLightsCount = 1;
         a.supportsCameraOpaqueTexture = false;

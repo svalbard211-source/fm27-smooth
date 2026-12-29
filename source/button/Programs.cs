@@ -48,10 +48,13 @@ internal static class Programs
         float now = Time.unscaledTime;
         if (!_used) { _calm = now + 10; _next = 0; }
         if (now < _next) return;
-        _next = now + (now < _calm ? 1 : 10);
+        _next = now + (now < _calm ? 1 : 30);
         _used = true;
         Swap(true);
     }
+
+    /// <summary>The game has just changed its settings: look often again for a while.</summary>
+    internal static void Again() { _calm = Time.unscaledTime + 10; _next = 0; }
 
     internal static void Restore()
     {
@@ -70,8 +73,8 @@ internal static class Programs
             if (shader == null || !Light.TryGetValue(shader.name, out var ours)) continue;
             bool isOurs = shader.Pointer == ours.Pointer;
             if (isOurs == light) continue;
-            if (light) Originals.TryAdd(shader.name, shader);
-            else if (!Originals.TryGetValue(shader.name, out ours)) continue;
+            if (light) Keep(shader);
+            else if ((ours = Original(shader.name, ours)) == null) continue;
             int queue = material.renderQueue;
             var keywords = material.shaderKeywords;
             material.shader = ours;
@@ -79,7 +82,34 @@ internal static class Programs
             material.renderQueue = queue;
             count++;
         }
+        if (!light)
+        {
+            foreach (var shader in Originals.Values)
+                if (shader != null) shader.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
+            Originals.Clear();
+        }
         if (count > 0) Plugin.Logger.LogInfo(count + (light ? " materials lightened" : " materials restored"));
+    }
+
+    /// <summary>No material uses it any more: without this the game would unload it. Each match may bring a new one.</summary>
+    private static void Keep(Shader shader)
+    {
+        if (Originals.TryGetValue(shader.name, out var known) && known != null && known.Pointer == shader.Pointer) return;
+        if (known != null) known.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
+        shader.hideFlags |= HideFlags.DontUnloadUnusedAsset;
+        Originals[shader.name] = shader;
+    }
+
+    /// <summary>The game's own program, or null when it is gone: a missing one would paint everything pink.</summary>
+    private static Shader Original(string name, Shader ours)
+    {
+        if (Originals.TryGetValue(name, out var known) && known != null) return known;
+        foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Shader>()))
+        {
+            var shader = o.Cast<Shader>();
+            if (shader.Pointer != ours.Pointer && shader.name == name) return Originals[name] = shader;
+        }
+        return null;
     }
 
     /// <summary>The last two steps of the image belong to the renderer, not to a material.</summary>

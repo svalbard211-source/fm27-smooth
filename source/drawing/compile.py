@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "fm27smooth" / "shaders.json"
-COLOUR = {"GAIN": 1.6, "SHARP": .2, "THRESHOLD": .05, "RELATIVE": .125, "STEPS": 4, "SOFTEN": .4}
+COLOUR = {"SHARP": .2, "THRESHOLD": .05, "RELATIVE": .125, "STEPS": 4, "SOFTEN": .4}
 LAST = {"GAIN": 1, "SHARP": 1}
 # place in the game's list of variants: settings
 PROGRAMS = {"last_step": {30: {**LAST, "SRGB": 0}, 32: {**LAST, "SRGB": 0},
