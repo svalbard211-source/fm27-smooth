@@ -1,6 +1,6 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-Lataa (tulossa pian) · [Muut kielet](README.md)
+[Lataa](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [Muut kielet](README.md)
 
 FM27 Smooth on suorituskykymodi Football Manager 27:ään. Se yksinkertaistaa 3D-grafiikkaa (valaistus, varjot), jotta ottelut pyörivät nopeammin.
 
@@ -8,7 +8,7 @@ Olen testannut sitä minitietokoneella, jossa ei ole erillistä näytönohjainta
 
 ## Asennus
 
-1. Lataa zip-tiedosto ja pura se
+1. [Lataa zip-tiedosto](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) ja pura se
 2. Varmista, että peli on suljettu
 3. Avaa `Install` puretusta kansiosta (Macilla se on kansiossa `Mac`) ja odota muutama minuutti, kunnes se ilmoittaa, että modi on asennettu
 

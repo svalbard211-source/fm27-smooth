@@ -1,6 +1,6 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-다운로드 (곧 공개) · [다른 언어](README.md)
+[다운로드](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [다른 언어](README.md)
 
 FM27 Smooth는 Football Manager 27용 성능 모드입니다. 3D 그래픽(조명, 그림자)을 단순하게 만들어 경기가 더 빠르게 돌아가게 합니다.
 
@@ -8,7 +8,7 @@ FM27 Smooth는 Football Manager 27용 성능 모드입니다. 3D 그래픽(조�
 
 ## 설치
 
-1. zip을 다운로드하고 압축을 풉니다
+1. [zip을 다운로드](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip)하고 압축을 풉니다
 2. 게임이 닫혀 있는지 확인합니다
 3. 압축을 푼 폴더에서 `Install`을 열고(Mac에서는 `Mac` 폴더 안에 있습니다) 설치되었다는 메시지가 나올 때까지 몇 분 기다립니다
 

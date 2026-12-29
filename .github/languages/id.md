@@ -1,6 +1,6 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-Unduh (segera hadir) · [Bahasa lain](README.md)
+[Unduh](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [Bahasa lain](README.md)
 
 FM27 Smooth adalah mod performa untuk Football Manager 27. Mod ini menyederhanakan grafis 3D (pencahayaan, bayangan) supaya pertandingan berjalan lebih cepat.
 
@@ -8,7 +8,7 @@ Saya sudah mencobanya di mini PC tanpa kartu grafis terpisah, dan pertandingan d
 
 ## Instal
 
-1. Unduh zip-nya lalu ekstrak
+1. [Unduh zip-nya](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) lalu ekstrak
 2. Pastikan gamenya sudah ditutup
 3. Buka `Install` di folder hasil ekstrak (di Mac, ada di folder `Mac`) lalu tunggu beberapa menit sampai muncul tulisan bahwa mod sudah terpasang
 

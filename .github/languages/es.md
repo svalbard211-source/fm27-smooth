@@ -1,6 +1,6 @@
 <p align="center"><img src="../banner.jpg" alt="FM27 Smooth"></p>
 
-Descargar (próximamente) · [Otros idiomas](README.md)
+[Descargar](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) · [Otros idiomas](README.md)
 
 FM27 Smooth es un mod de rendimiento para Football Manager 27. Simplifica el 3D (iluminación, sombras) para que los partidos vayan más rápido.
 
@@ -8,7 +8,7 @@ Lo he probado en un mini PC sin tarjeta gráfica dedicada, y los partidos en 4K 
 
 ## Instalar
 
-1. Descarga el zip y extráelo
+1. [Descarga el zip](https://github.com/svalbard211-source/fm27-smooth/releases/latest/download/FM27-Smooth.zip) y extráelo
 2. Asegúrate de que el juego está cerrado
 3. Abre `Install` en la carpeta extraída (en Mac está en la carpeta `Mac`) y espera unos minutos hasta que diga que está instalado
 
